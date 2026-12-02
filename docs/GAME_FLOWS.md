@@ -2,7 +2,7 @@
 
 A picture guide to what players see in a run (solo, one phone each; team play was removed in Dec 2026), replays with bonus levels, what happens when things go wrong, and what each automated test checks.
 
-Screenshots were taken on 17 Oct 2026 from a production build with real Supabase Realtime, at phone size (360 × 740). Regenerate them with `node e2e-live/capture-flows.mjs` (see `e2e-live/README.md`).
+Screenshots were taken on 2 Dec 2026 at phone size (360 × 740): the run from a local production build, the leaderboard and `/host` from the live site. The replay and Stage 3 guided strips are from 17 Oct 2026 (those screens haven't changed). Regenerate them with `node e2e-live/capture-flows.mjs` (see `e2e-live/README.md`).
 
 ---
 
@@ -22,6 +22,7 @@ Prologue → Stage 1 Data → Stage 2 AI → Stage 3 Software → Stage 4 Cloud 
 - **Each stage feeds the next:** clean data → a better AI → smarter trucks → a reliable app → more families reached.
 
 - **Leaderboard:** every full run, one row under the player's nickname, daily board. Replays and debug runs are never ranked.
+- **Score:** families reached. The four stages chain into up to 1,080; the finale's Live Ops adds up to +120 (max 1,200). Ties go to the faster run. Hints, shown answers, unsolved puzzles and an over-budget cluster each cost a little; time itself doesn't.
 
 ---
 
@@ -92,7 +93,7 @@ Team play (2–4 phones taking turns) was removed on 2 Dec 2026 after playtests.
 
 | Suite | Command | What it covers |
 |---|---|---|
-| **Unit** (503 tests) | `npm run test` | Scoring formulas, the Stage 3 puzzle solver, the Stage 4 cluster sim, deck building, hints, timers, bonus levels on replays, the nickname filter and score queue, content checks, and the SQL security rules (in-memory Postgres) |
-| **End-to-end** (114 runs, iPhone 12 + Pixel 5) | `npm run e2e` | Each stage played well and badly, bonus levels on replays, resume, finale and the "There's more" replay, the nickname screen and the rank reveal, leaderboard, `/host`, offline, privacy, and an axe accessibility scan in light and dark |
+| **Unit** (489 tests) | `npm run test` | Scoring formulas, the Stage 3 puzzle solver, the Stage 4 cluster sim, deck building, hints, timers, bonus levels on replays, the nickname filter and score queue, content checks, and the SQL security rules (in-memory Postgres) |
+| **End-to-end** (110 runs, iPhone 12 + Pixel 5) | `npm run e2e` | Each stage played well and badly, bonus levels on replays, resume, finale and the "There's more" replay, the nickname screen and the rank reveal, leaderboard, `/host`, offline, privacy, and an axe accessibility scan in light and dark |
 | **Live security** | `npm run live:security` | The deployed site's security headers, and migrations 0005–0007 applied (read-only) |
 | **Screenshots** | `node e2e-live/capture-flows.mjs` | Regenerates every image in this file |

@@ -46,6 +46,8 @@ No coding knowledge needed. No account, no app to install, and no personal data 
 
 Every full run goes on the daily **leaderboard** under your nickname. It resets at midnight Singapore time. Play side by side with friends and compare ranks. Replays don't count.
 
+**Your score** is families reached. Your four stages chain together for up to 1,080 families, and routing the finale's incidents adds up to 120 more (1,200 max). Hints and shown answers cost a little, so a perfect 1,200 is rare. On a tie, the faster run ranks higher.
+
 ---
 
 ## Settings and accessibility
