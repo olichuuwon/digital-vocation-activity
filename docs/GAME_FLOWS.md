@@ -80,6 +80,8 @@ Team play (2–4 phones taking turns) was removed on 2 Dec 2026 after playtests.
 |---|---|---|
 | Player keeps getting it wrong | Hint after 2 mistakes, answer after 3. They can always move on. | `stage1–4.spec`, unit tests |
 | Timer runs out | The level ends, scores what was done, and moves on. A "+30 seconds" button appears from 20 s left. | `stage1.spec`, component tests |
+| A Stage 3 puzzle times out unsolved | The stage moves on. In the finale it costs the same as **Show me** (2 hints). | unit tests (`finale/logic.test.ts`) |
+| Stage 4 still fails after 2 tweaks | The suggested setup is shown, so nobody is stuck. Using it caps the uptime that scores at 97% (at most 2★). | unit tests (`cluster.test.ts`, `finale/logic.test.ts`) |
 | Phone reloads mid-level | Home shows **Resume run**. The level restarts from its intro; earlier levels are kept. | `shell.spec`, `stage1.spec` |
 | Reload after a stage's last level | Resumes at the same step (Reality Check, stars…). Stars can't be re-rolled. | `stage1.spec`, `stage4.spec` |
 | Weak or no connection | Play continues; at the debrief the score submission retries and says "No connection yet. We'll keep trying." | `offline.spec`, unit tests |

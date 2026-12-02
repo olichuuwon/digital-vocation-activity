@@ -88,12 +88,14 @@ interface GameState {
   scores: {
     data:  { accuracy: number; fixedCount: number; ruleChosen: boolean };
     ai:    { labelAccuracy: number; earlyGuessBonus: number; auditCatch: number; modelAccuracy: number };
-    logic: { puzzlesSolved: number; hintsUsed: number; efficiency: number };
-    cloud: { manualUptime: number; autoUptime: number; costEfficiency: number };
+    logic: { puzzlesSolved: number; hintsUsed: number; efficiency: number; extraBlocks: number };
+    cloud: { manualUptime: number; autoUptime: number; costEfficiency: number; answerShown: boolean };
     finale:{ familiesReached: number; incidentsRouted: number };
   };
   stars: Record<'data'|'ai'|'logic'|'cloud', 0|1|2|3>;
   bestFamilies: number;
+  nickname?: string;            // 1–20 chars, filtered (§3.5.5)
+  token?: string;               // per-run uuid: a resend never adds a second board row
   startedAt: number;
 }
 ```
@@ -146,7 +148,7 @@ After the debrief, the player can replay any one stage with its bonus levels (no
 Device info, IPs, emails and any other personal data are **never stored**. The nickname is the only player-entered text stored; the nickname screen tells players not to use their real name.
 
 #### 3.5.5 Moderation
-- "Suggest a name" offers a generated nickname (adjective + Singapore animal/place, e.g. "Swift Kingfisher", "Bold Merlion").
+- "Suggest a name" offers a generated nickname (adjective + animal or Singapore place, e.g. "Swift Kingfisher", "Bold Merlion"): 50 adjectives × 60 nouns, about 3,000 names (`src/content/nameIdeas.json`). Two players can share a nickname; each run is its own row and the player's own row is marked **You**.
 - Typed nicknames: max 20 chars, no digits, profanity filter (English plus common Singlish/Malay/Hokkien vulgarities, list in `src/content/blocklist.json`). The server repeats the check.
 - The facilitator can hide a nickname from `/host` (protected by a 12–64 character passphrase, checked server-side).
 
@@ -184,7 +186,7 @@ A pinned "📘 Rulebook" button opens a bottom sheet. Show the **one new rule** 
 | Bonus L3 Spot the Outlier | Bar chart of 20 households; tap bars that are **errors** (not just unusual) | 2, 5 | 3 charts / 45s |
 
 - On an error, show a one-line toast naming the rule broken ("Rule 3: duplicate").
-- **Hook (2026-10-17):** the briefing goes straight into the tutorial, which opens on a clean card, so the first swipe is a win within seconds. A **💧 people reached** counter grows with every record correctly kept or fixed. A **rule strip** above the card shows the rules in play as short chips ("Blank field → Trash", "People 1–15, water 5–200 L"…), so nobody has to memorise them.
+- **Hook (2026-10-17):** the briefing goes straight into the tutorial, which opens on a clean card, so the first swipe is a win within seconds. A **💧 people reached** counter grows with every record correctly kept or fixed. A **rule strip** above the card shows the rules in play as short chips ("Blank field → Trash", "People 1–15, water 5–200 L", and one chip per fixable slip: "Typo → Fix", "ml → L", "Lowercase → Fix"), so nobody has to memorise them.
 
 ### 4.3 Reality Check: "Clean once, apply everywhere"
 Animation: the player's 16 hand-sorted cards shrink, then a counter shoots up to **2,000,000 records**. Text: *"You cleaned 16 by hand. Data scientists write each rule once as code, and a pipeline applies it to millions of rows in seconds."* The player then gets **one tap** to choose which rule to automate (3 options): *trash records with a blank field* (correct: a blank can never be guessed), *trash households over 12 people* (bins real data) or *trash every typo* (typos can be fixed). The correct choice gives a bonus.
@@ -248,6 +250,7 @@ A small top-down grid map (6×6 to 8×8) with a depot, roads, flooded tiles and 
 - **Run** animates the truck step by step. **Step** button available. Unlimited attempts.
 - **Guided help:** after **1** failed run, a hint plus a dashed **💡 ghost "next step"** in the program (add this block / change this one / set Repeat ×N / remove this one); one tap applies it. After 3 failed runs, **Show me** loads a working program.
 - Scoring: solved + under block limit = 3★. Tapping the ghost counts as a hint and Show me as an answer; **3★ at 80%**, so one hint still earns 3★.
+- In the finale's `logicScore`, each core puzzle left unsolved (timed out) counts as 2 hints, the same as Show me (Dec 2026).
 - Tap-to-add and tap-to-remove are required. Drag-to-reorder is a nice-to-have. Must work one-handed on 360px width.
 
 ### 6.4 Reality Check: "That was programming"
@@ -291,6 +294,8 @@ The player watches (with the option to intervene) the **same traffic pattern** f
 - Goal: **≥ 99% uptime AND under budget** = 3★.
 - Bad configs fail in teachable ways. Max pods too low means crashes under peak. Threshold too high means scaling too late. Everything maxed means over budget.
 - End card compares **Manual vs Auto** uptime side by side.
+- **Tweak settings** goes back to Phase B, up to 2 times. After a tweak a hint shows; after 2 the suggested setup is shown (no dead ends).
+- Once the suggested setup has been shown, the uptime that scores is capped at **97%** (so at most 2★). Over budget, the uptime that feeds `families` is scaled by `0.8 + 0.2 × costEfficiency`, so maxing every setting loses to a sensible setup. The end card still shows the real uptime (Dec 2026).
 
 ### 7.5 Simulation spec (deterministic, testable)
 - Tick 100 ms. Traffic curve = scripted keyframes + seeded noise (seed per run, same seed for Phase A and Phase C).
@@ -321,7 +326,7 @@ A live dashboard runs. Incidents pop up; the player routes each to the right tea
 | "Duplicate families getting double supplies" | Data |
 | "New update causing errors" | Cloud/SRE (roll back) |
 
-~8 incidents, shuffled. Each correct route adds families, and each miss costs families. After each answer a short "why" shows; **Next incident** moves on straight away. This makes the point: **one team can't do it alone.**
+8 incidents, shuffled. Each correct route adds 15 families, and each miss or time-out costs 12, so Live Ops adds up to +120 on top of the stages' 1,080 (total clamped to 1,200). After each answer a short "why" shows; **Next incident** moves on straight away. This makes the point: **one team can't do it alone.**
 
 Use the specialisation names on the routing buttons: Data Science · AI Engineering · Software Development · Cloud Engineering.
 
@@ -336,7 +341,7 @@ Use the specialisation names on the routing buttons: Data Science · AI Engineer
 - **Why digital matters to DIS**: 2–3 short cards on how data, AI, software and cloud work *together* to support defence and missions like disaster relief. Drafted, then **approved by the project owner** before release.
 - The nickname and a leaderboard rank reveal ("You're #3 today").
 - **"Replay with bonus levels"** (the main button) and **"New run"**: a "🔓 There's more!" callout, then a stage picker that shows how many bonus levels each stage adds. A replay plays that one stage, then returns to these results. Also on Home while the last run is finished.
-- End card designed to be **screenshot-friendly** (fits one screen, shows name-free score, rank, date).
+- End card designed to be **screenshot-friendly** (fits one screen, shows the score, rank title, date and the nickname, never a real name).
 
 ---
 
