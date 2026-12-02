@@ -1,4 +1,4 @@
--- Let's Ship It · solo leaderboard (owner decision, 2 Dec 2026)
+-- Let's Ship It - solo leaderboard (owner decision, 2 Dec 2026)
 --
 -- Team play is gone: every run is one player on one phone, ranked by the nickname they typed.
 -- The table keeps its columns, so the public functions and grants don't change:
@@ -57,7 +57,7 @@ begin
   end if;
 
   if char_length(v_name) < 1 or char_length(v_name) > 20 or v_name ~ '[[:cntrl:]]'
-     or v_name ~ '[​-‏‪-‮⁠-⁩﻿]' or private.name_blocked(v_name) then
+     or v_name ~ '[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]' or private.name_blocked(v_name) then
     raise exception 'invalid_group_name' using errcode = '22023';
   end if;
   if p_group_size is null or p_group_size <> 1 then

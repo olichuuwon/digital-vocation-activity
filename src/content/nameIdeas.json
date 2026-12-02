@@ -2,12 +2,17 @@
   "adjectives": [
     "Swift", "Bold", "Brave", "Bright", "Clever", "Calm", "Daring", "Eager", "Fearless", "Golden",
     "Happy", "Jolly", "Keen", "Lucky", "Mighty", "Nimble", "Plucky", "Quick", "Rapid", "Sharp",
-    "Speedy", "Steady", "Stellar", "Sunny", "Super", "Trusty", "Wise", "Zippy", "Cosmic", "Epic"
+    "Speedy", "Steady", "Stellar", "Sunny", "Super", "Trusty", "Wise", "Zippy", "Cosmic", "Epic",
+    "Breezy", "Chill", "Dashing", "Fierce", "Gentle", "Grand", "Jumpy", "Lively", "Loyal", "Noble",
+    "Peppy", "Proud", "Shiny", "Smart", "Snappy", "Spry", "Stormy", "Turbo", "Witty", "Zesty"
   ],
   "nouns": [
     "Kingfisher", "Merlion", "Otter", "Hornbill", "Pangolin", "Macaque", "Mousedeer", "Dugong",
     "Sunbird", "Bulbul", "Myna", "Heron", "Sea Eagle", "Junglefowl", "Squirrel", "Turtle",
     "Seahorse", "Pufferfish", "Gecko", "Orchid", "Supertree", "Durian", "Sentosa", "Changi",
-    "Ubin", "Kranji", "Punggol", "Marina", "Bukit", "Rambutan"
+    "Ubin", "Kranji", "Punggol", "Marina", "Bukit", "Rambutan",
+    "Tapir", "Tiger", "Panda", "Penguin", "Dolphin", "Manta Ray", "Hedgehog", "Koala", "Red Panda", "Lemur",
+    "Owl", "Falcon", "Parrot", "Toucan", "Flamingo", "Starling", "Tarsier", "Sun Bear", "Gibbon", "Orangutan",
+    "Cuttlefish", "Octopus", "Clownfish", "Stingray", "Firefly", "Dragonfly", "Mantis", "Hermit Crab", "Civet", "Hamster"
   ]
 }

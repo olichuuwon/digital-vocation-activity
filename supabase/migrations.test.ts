@@ -367,6 +367,11 @@ describe('server-side name filter (0005)', () => {
 });
 
 describe('solo board (0007)', () => {
+  // Windows PowerShell's Get-Content | Set-Clipboard garbles non-ASCII, breaking the pasted regex.
+  it('0007 is plain ASCII, so copying it into the SQL Editor cannot garble it', () => {
+    expect([...read('0007_solo_board.sql')].every((c) => c.charCodeAt(0) < 128)).toBe(true);
+  });
+
   it('clears the team board once, then never deletes solo runs when pasted again', async () => {
     const fresh = await PGlite.create({ extensions: { pgcrypto } });
     try {
