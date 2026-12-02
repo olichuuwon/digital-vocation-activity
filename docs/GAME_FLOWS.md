@@ -2,7 +2,7 @@
 
 A picture guide to what players see in a run (solo, one phone each; team play was removed in Dec 2026), replays with bonus levels, what happens when things go wrong, and what each automated test checks.
 
-Screenshots were taken on 2 Dec 2026 at phone size (360 × 740): the run from a local production build, the leaderboard and `/host` from the live site. The replay strip is from earlier the same day. Regenerate them with `node e2e-live/capture-flows.mjs` (see `e2e-live/README.md`).
+Screenshots were taken on 2 Dec 2026 at phone size (360 × 740): the game screens from a local production build, and the leaderboard and `/host` from the live site, showing the real board that night (two owner test runs, with run times). Regenerate them with `node e2e-live/capture-flows.mjs` (see `e2e-live/README.md`).
 
 ---
 

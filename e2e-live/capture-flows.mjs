@@ -176,6 +176,7 @@ async function solo() {
     const saved = JSON.parse(localStorage.getItem('ship-it'));
     const r = saved.state.run;
     r.stage = 5;
+    r.startedAt = Date.now() - (14 * 60 + 32) * 1000; // a typical run time on the debrief, not the skipped-through one
     r.levelIndex = 0;
     r.scores.ai = { labelAccuracy: 0.85, earlyGuessBonus: 0.4, auditCatch: 0.6, modelAccuracy: 0.86 };
     r.scores.logic = { puzzlesSolved: 3, hintsUsed: 1, efficiency: 0.9, extraBlocks: 1 };
