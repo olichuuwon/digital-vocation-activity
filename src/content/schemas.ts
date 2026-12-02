@@ -116,7 +116,8 @@ export const rulebookFileSchema = z.object({
         id: z.number().int().min(1).max(5),
         title: maxWords(6),
         /** Always-on reminder in the strip above the Stage 1 card (no Rulebook trip needed). */
-        chip: maxWords(6),
+        /** One chip per short reminder; a rule with several kinds of slip lists each one. */
+        chip: z.union([maxWords(6), z.array(maxWords(6)).min(1).max(3)]),
         body: maxWords(25),
         examples: z.array(z.object({ before: z.string().min(1), after: z.string().min(1) })).max(3),
       }),

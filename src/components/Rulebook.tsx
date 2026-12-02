@@ -38,9 +38,7 @@ export function RuleStrip({ rulesInPlay }: { rulesInPlay: readonly number[] }) {
   const rules = rulebook.rules.filter((r) => rulesInPlay.includes(r.id));
   return (
     <ul className={s.ruleStrip} aria-label={t.rulesInPlay} data-testid="rule-strip">
-      {rules.map((r) => (
-        <li key={r.id}>{r.chip}</li>
-      ))}
+      {rules.flatMap((r) => [r.chip].flat().map((c) => <li key={`${r.id}-${c}`}>{c}</li>))}
     </ul>
   );
 }

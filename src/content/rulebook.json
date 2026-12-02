@@ -48,7 +48,7 @@
     {
       "id": 4,
       "title": "Fix what's fixable",
-      "chip": "Typo or ml → Fix",
+      "chip": ["Typo → Fix", "ml → L", "Lowercase → Fix"],
       "body": "Don't trash a record over a small slip. Correct typos, wrong units and lowercase letters instead.",
       "examples": [
         {

@@ -21,7 +21,7 @@ How the game is built and why, where the spec (`docs/GAME_SPEC.md`) left room fo
 
 ### Stage 1: Clean the Data
 - **Levels.** Tutorial: 3 cards, untimed, rule 1. It starts straight from the briefing and opens on a clean card. **Level 1:** 8 cards in 60 s, rules 1–2. **Level 2:** 8 cards in 90 s, rules 1, 2 and 4: it adds only **Fix**. **Bonus Spot the Outlier** (replays): 3 charts in 45 s, rules 2 and 5.
-- **Rule strip.** The rules in play show as short chips above the card ("Blank field → Trash", "People 1–15, water 5–200 L", "Typo or ml → Fix"). The Rulebook sheet has the full text and examples.
+- **Rule strip.** The rules in play show as short chips above the card ("Blank field → Trash", "People 1–15, water 5–200 L", "Typo → Fix", "ml → L", "Lowercase → Fix"). A rule with several kinds of slip gets one chip each (owner request, 2 Dec 2026). The Rulebook sheet has the full text and examples.
 - **Rules not dealt in the core run.** Rule 3 (duplicates) stays in `rulebook.json` but isn't dealt (the schema expects 5 rules). Rule 5 (outliers) is introduced in the bonus level. Unusual-but-legal values are 13–15 people, or water ≤ 5 L or ≥ 190 L.
 - **People reached.** The household sizes of records correctly kept or fixed. Shown on the card screen and the stars screen.
 - **Scoring.** Only Levels 1–2 count. Per card: right 1, right after a hint 0.75, right with the answer shown 0.5, wrong fix 0.5, unanswered 0. Accuracy = points ÷ cards dealt. Stage score = min(1, 0.9·accuracy + 0.1·automate, + 0.05·outlier on replays). Stars at 0.30 / 0.65 / 0.88.
