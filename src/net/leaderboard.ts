@@ -54,6 +54,8 @@ const boardRowSchema = z
     families,
     finished_at: z.string().min(1),
     board_date: isoDate,
+    // Added by migration 0009; optional so the board still works before it's applied.
+    duration_sec: z.number().int().min(0).max(3600).nullish(),
   })
   .transform((r) => ({
     rank: r.rank,
@@ -62,6 +64,7 @@ const boardRowSchema = z
     families: r.families,
     finishedAt: r.finished_at,
     boardDate: r.board_date,
+    durationSec: r.duration_sec ?? null,
   }));
 export type BoardRow = z.output<typeof boardRowSchema>;
 

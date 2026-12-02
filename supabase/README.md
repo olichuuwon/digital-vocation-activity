@@ -18,6 +18,7 @@ the later files after it too (they replace some of its functions).
 | `migrations/0006_blocklist_refresh.sql` | Refreshes the server's copy of the word list (adds "fk" and close variants) |
 | `migrations/0007_solo_board.sql` | Solo leaderboard: **the first run deletes every team row** (a fresh board), then rows are one player each. Re-running never deletes solo rows. Run it **before** deploying the solo app |
 | `migrations/0008_latest_first.sql` | Leaderboard "View all": the latest 50 runs, newest first, each with its place on its own day. Changes no data |
+| `migrations/0009_board_run_time.sql` | Every board row also shows the run time (the tiebreak). Changes no data |
 
 Then set the facilitator passphrase (also clears a lockout):
 

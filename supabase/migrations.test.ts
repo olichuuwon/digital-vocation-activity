@@ -15,7 +15,7 @@ import { allGeneratedNames, checkNickname } from '../src/net/moderation';
 const read = (f: string) => readFileSync(fileURLToPath(new URL(`./migrations/${f}`, import.meta.url)), 'utf8');
 /** Every migration, in order (as Supabase applies them). */
 const TEAM_ERA = ['0001_runs.sql', '0002_min_duration.sql', '0004_passphrase.sql', '0005_name_filter.sql', '0006_blocklist_refresh.sql'];
-const migration = [...TEAM_ERA, '0007_solo_board.sql', '0008_latest_first.sql'].map(read).join('\n');
+const migration = [...TEAM_ERA, '0007_solo_board.sql', '0008_latest_first.sql', '0009_board_run_time.sql'].map(read).join('\n');
 
 const SUPABASE_LIKE_SETUP = `
   create role anon nologin;
@@ -82,7 +82,7 @@ async function seed(rows: { name: string; families: number; duration?: number; f
   }
 }
 
-type BoardRow = { rank: number; id: number; group_name: string; families: number; board_date: string };
+type BoardRow = { rank: number; id: number; group_name: string; families: number; board_date: string; duration_sec: number };
 const today = () => asAnon(async () => (await db.query<BoardRow>('select *, board_date::text as board_date from public.leaderboard_today()')).rows);
 const allTime = (date?: string) =>
   asAnon(async () =>
@@ -480,6 +480,26 @@ describe('boards', () => {
     const capped = await allTime();
     expect(capped).toHaveLength(50);
     expect(capped[0]!.group_name).toBe('T low');
+  });
+
+  it('every board shows the run time (0009); the table itself stays unreadable', async () => {
+    await seed([
+      { name: 'Quick', families: 900, duration: 700 },
+      { name: 'Slow', families: 900, duration: 900 },
+    ]);
+    expect((await today()).map((r) => [r.group_name, r.duration_sec])).toEqual([
+      ['Quick', 700],
+      ['Slow', 900],
+    ]);
+    expect((await allTime()).every((r) => typeof r.duration_sec === 'number')).toBe(true);
+    const id = (await today())[1]!.id;
+    const pinned = await asAnon(async () => (await db.query<BoardRow>('select * from public.run_rank($1)', [id])).rows[0]);
+    expect(pinned).toMatchObject({ rank: 2, duration_sec: 900 });
+    expect(await asAnon(() => errorOf(db.query('select duration_sec from public.runs')))).toMatchObject({ code: '42501' });
+  });
+
+  it('0009 is plain ASCII', () => {
+    expect([...read('0009_board_run_time.sql')].every((c) => c.charCodeAt(0) < 128)).toBe(true);
   });
 
   it('0008 is plain ASCII', () => {

@@ -20,7 +20,7 @@
 | Length | **One run length, ≈ 16 min of play**, fitting a 20-minute rotation with joining and debrief (§2). |
 | Mode | **Solo only**: one player, their own phone, ranked under a nickname (§3.5). Team play was dropped after playtests (Dec 2026). |
 | Replays | After a run, any stage can be replayed with its **bonus levels** (never ranked). |
-| Leaderboard | Every full run. Resets daily (SGT), with a "View all" history. Shows nickname, families reached and the clock time finished (`HH:MM`). §3.6. |
+| Leaderboard | Every full run. Resets daily (SGT), with a "View all" history. Shows nickname, families reached, run time and the clock time finished (`HH:MM`). §3.6. |
 | Career copy | DIS- and career-facing text is drafted, then approved by the project owner before release. |
 | Branding | No logos; the text "DIS" and "C4X Digital" only. |
 | Accessibility | WCAG 2.2 AA (§10). |
@@ -140,7 +140,7 @@ After the debrief, the player can replay any one stage with its bonus levels (no
 
 #### 3.5.3 Score & ranking
 - One row per full run: §3.2 `families`.
-- Rank: `families` high to low, then shorter `durationSec` (stored, not displayed).
+- Rank: `families` high to low, then shorter `durationSec` (shown on every row since Dec 2026, so ties are clear), then the earlier submission.
 - Submitted automatically when the run reaches the debrief, with a per-run token so a resend never adds a second row. Debug runs and replays are never ranked.
 
 #### 3.5.4 Data stored server-side (only this)
@@ -159,7 +159,7 @@ Device info, IPs, emails and any other personal data are **never stored**. The n
 ### 3.6 Leaderboard
 - **Today** tab (default): resets 00:00 SGT, shows the top 20.
 - **View all** tab: the latest 50 runs, newest first, plus a date filter (that day's runs, newest first). Each row's # is its place on its own day's board (migration `0008`, Dec 2026).
-- Row: rank · nickname · families reached · finished at `HH:MM` (SGT clock time).
+- Row: rank · nickname · families reached · run time (e.g. "14 min 32 s", the tiebreak) · finished at `HH:MM` (SGT clock time).
 - The player's own runs are highlighted, and the latest is pinned at the bottom if it's outside the top 20.
 - Visible from the home screen, the debrief and `/host`.
 
@@ -339,7 +339,7 @@ Use the specialisation names on the routing buttons: Data Science · AI Engineer
   - **Cloud Engineering**: keeps systems running at scale, automatically.
 - **What you learned** (one line per stage, based on what they actually did), e.g. *"You cleaned 20 records by hand and saw how one rule cleans millions."*
 - **Why digital matters to DIS**: 2–3 short cards on how data, AI, software and cloud work *together* to support defence and missions like disaster relief. Drafted, then **approved by the project owner** before release.
-- The nickname, the run time (e.g. "Time: 14 min 32 s") and "Score saved. The leaderboard comes at the end." No rank on the phone: the facilitator reveals the board and gives prizes at the end of the event (owner, Dec 2026).
+- The nickname, the run time (e.g. "Run time: 14 min 32 s") and "Score saved. The leaderboard comes at the end." No rank on the phone: the facilitator reveals the board and gives prizes at the end of the event (owner, Dec 2026).
 - **"Replay with bonus levels"** (the main button) and **"New run"**: a "🔓 There's more!" callout, then a stage picker that shows how many bonus levels each stage adds. A replay plays that one stage, then returns to these results. Also on Home while the last run is finished.
 - End card designed to be **screenshot-friendly** (fits one screen, shows the score, rank title, date and the nickname, never a real name).
 

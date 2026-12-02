@@ -22,7 +22,7 @@ Prologue → Stage 1 Data → Stage 2 AI → Stage 3 Software → Stage 4 Cloud 
 - **Each stage feeds the next:** clean data → a better AI → smarter trucks → a reliable app → more families reached.
 
 - **Leaderboard:** every full run, one row under the player's nickname, daily board. Replays and debug runs are never ranked.
-- **Score:** families reached. The four stages chain into up to 1,080; the finale's Live Ops adds up to +120 (max 1,200). Ties go to the faster run. Hints, shown answers, unsolved puzzles and an over-budget cluster each cost a little; time itself doesn't.
+- **Score:** families reached. The four stages chain into up to 1,080; the finale's Live Ops adds up to +120 (max 1,200). Ties go to the faster run (each board row shows its run time), then the earlier submission. Hints, shown answers, unsolved puzzles and an over-budget cluster each cost a little; time itself doesn't.
 
 ---
 

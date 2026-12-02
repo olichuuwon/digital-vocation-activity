@@ -60,6 +60,8 @@
     "rank": "Rank",
     "families": "families",
     "finished": "finished at",
+    "runTime": "Run time",
+    "minSec": "{min} min {sec} s",
     "you": "You",
     "pinned": "Your run today",
     "testSubmit": "Submit test run",
@@ -69,7 +71,7 @@
   },
   "rank": {
     "submitting": "Saving your score…",
-    "time": "Time: {min} min {sec} s",
+    "time": "Run time: {min} min {sec} s",
     "onBoard": "Score saved. The leaderboard comes at the end.",
     "notRanked": "This run couldn't go on the board.",
     "notRankedQuick": "Too quick for the board: the run was under the minimum time.",

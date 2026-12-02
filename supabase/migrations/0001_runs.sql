@@ -256,6 +256,8 @@ end;
 $$;
 
 -- Today's board (SGT day), top 20.
+-- Dropped first: 0009 adds a column, and a re-run must still be able to recreate it.
+drop function if exists public.leaderboard_today();
 create or replace function public.leaderboard_today()
 returns table (
   rank        integer,
@@ -283,6 +285,8 @@ as $$
 $$;
 
 -- All-time top 50, or top 50 for one SGT day when p_date is given.
+-- Dropped first: 0009 adds a column, and a re-run must still be able to recreate it.
+drop function if exists public.leaderboard_all(date);
 create or replace function public.leaderboard_all(p_date date default null)
 returns table (
   rank        integer,
@@ -311,6 +315,8 @@ $$;
 
 -- One visible row plus its rank on its own day's board (to pin the player's group when
 -- it's outside the top 20). Empty if hidden or unknown.
+-- Dropped first: 0009 adds a column, and a re-run must still be able to recreate it.
+drop function if exists public.run_rank(bigint);
 create or replace function public.run_rank(p_id bigint)
 returns table (
   rank        integer,

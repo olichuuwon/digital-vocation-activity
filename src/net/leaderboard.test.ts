@@ -30,6 +30,7 @@ describe('parseBoard', () => {
         families: 1050,
         finishedAt: '2026-10-07T06:05:00.123456+00:00',
         boardDate: '2026-10-07',
+        durationSec: null,
       },
     ]);
     expect(parseBoard([])).toEqual([]);
@@ -51,8 +52,15 @@ describe('parseBoard', () => {
   });
 
   it('ignores extra fields (never leaks them into the app)', () => {
-    const [r] = parseBoard([{ ...row, duration_sec: 600 }]);
-    expect(r).not.toHaveProperty('duration_sec');
+    const [r] = parseBoard([{ ...row, group_token: 'secret', hidden: false }]);
+    expect(r).not.toHaveProperty('group_token');
+    expect(r).not.toHaveProperty('hidden');
+  });
+
+  it('reads the run time (0009), and copes without it (before 0009)', () => {
+    expect(parseBoard([{ ...row, duration_sec: 872 }])[0]!.durationSec).toBe(872);
+    expect(parseBoard([row])[0]!.durationSec).toBeNull();
+    expect(() => parseBoard([{ ...row, duration_sec: -1 }])).toThrow(LeaderboardError);
   });
 });
 

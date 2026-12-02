@@ -23,6 +23,13 @@ function Row({ row, own, showDate }: { row: BoardRow; own: boolean; showDate: bo
           <span>
             {nf.format(row.families)} {t.families}
           </span>
+          {row.durationSec !== null && (
+            <span data-testid="row-time">
+              <span className="visually-hidden">{t.runTime} </span>
+              <span aria-hidden="true">⏱ </span>
+              {fill(t.minSec, { min: Math.floor(row.durationSec / 60), sec: row.durationSec % 60 })}
+            </span>
+          )}
           <span>
             <span className="visually-hidden">{t.finished} </span>
             {showDate && `${formatBoardDate(row.boardDate)} `}
@@ -34,7 +41,7 @@ function Row({ row, own, showDate }: { row: BoardRow; own: boolean; showDate: bo
   );
 }
 
-/** Ranked rows (§3.6): rank · nickname · families · HH:MM SGT. */
+/** Ranked rows (§3.6): rank · nickname · families · run time (the tiebreak) · HH:MM SGT. */
 export function BoardList({
   rows,
   ownIds = [],

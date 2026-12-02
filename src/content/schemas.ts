@@ -60,7 +60,7 @@ export const copySchema = z.object({
     heading: text, tabsLabel: text, today: text, all: text, dateLabel: text, allTime: text,
     allTimeNote: text, dateNote: text, todayNote: text, loading: text, emptyToday: text,
     emptyDate: text, emptyAll: text, error: text, unavailable: text, retry: text, back: text,
-    rank: text, families: text, finished: text, you: text, pinned: text,
+    rank: text, families: text, finished: text, runTime: text, minSec: text, you: text, pinned: text,
     count: text, testSubmit: text, testSubmitted: text, testFailed: text,
   }),
   /** Debrief: where this run landed on today's board. */

@@ -105,7 +105,7 @@ test('Finale: the debrief puts the run on the board under its nickname and shows
   // No rank on the phone (the board is revealed at the end): the score is saved and the run time shown.
   await expect(rank).toContainText('Score saved');
   await expect(rank).not.toContainText('#3');
-  await expect(page.getByTestId('run-time')).toHaveText(/^Time: \d+ min \d+ s$/);
+  await expect(page.getByTestId('run-time')).toHaveText(/^Run time: \d+ min \d+ s$/);
   const sent = calls.filter((c) => c.name === 'submit_run');
   expect(sent.length).toBeGreaterThanOrEqual(1);
   // Nickname and score only: no device data, and always a one-player row.

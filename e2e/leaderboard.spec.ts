@@ -3,7 +3,7 @@ import { boardRow, mockSupabase } from './supabaseMock';
 
 test.use({ serviceWorkers: 'block' });
 
-const todayRows = [boardRow(1, 101, 'Swift Kingfisher', 1100), boardRow(2, 42, 'Bold Merlion', 950)];
+const todayRows = [boardRow(1, 101, 'Swift Kingfisher', 1100, { duration_sec: 872 }), boardRow(2, 42, 'Bold Merlion', 950)];
 
 async function openBoard(page: import('@playwright/test').Page, query = '') {
   await page.goto(`/${query}`);
@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
 });
 
-test('Today tab shows ranked rows with nickname, families and HH:MM SGT', async ({ page }) => {
+test('Today tab shows ranked rows with nickname, families, run time and HH:MM SGT', async ({ page }) => {
   const calls = await mockSupabase(page, { leaderboard_today: () => ({ body: todayRows }) });
   await openBoard(page);
   const today = page.getByRole('tab', { name: 'Today' });
@@ -28,6 +28,9 @@ test('Today tab shows ranked rows with nickname, families and HH:MM SGT', async 
   await expect(rows.nth(0)).toContainText('Swift Kingfisher');
   await expect(rows.nth(0)).toContainText('1,100 families');
   await expect(rows.nth(0)).toContainText('14:05');
+  // The tiebreak is visible; a row without it (before migration 0009) just leaves it out.
+  await expect(rows.nth(0).getByTestId('row-time')).toHaveText(/14 min 32 s/);
+  await expect(rows.nth(1).getByTestId('row-time')).toHaveCount(0);
   await expect(rows.nth(1)).toContainText('Bold Merlion');
   expect(calls.map((c) => c.name)).toEqual(['leaderboard_today']);
   await expect(page).toHaveTitle(/Leaderboard · Let's Ship It/);
