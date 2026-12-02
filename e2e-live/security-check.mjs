@@ -105,7 +105,8 @@ const summary = [
   '',
   '| Check | Result | Detail |',
   '|---|---|---|',
-  ...rows.map(([c, ok, d]) => `| ${c} | ${ok ? '✅' : '❌'} | ${String(d).replace(/\|/g, '\\|')} |`),
+  // Backslashes first, then pipes, so a "\|" in a server answer can't break out of the table cell.
+  ...rows.map(([c, ok, d]) => `| ${c} | ${ok ? '✅' : '❌'} | ${String(d).replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} |`),
   '',
   'Not checkable from outside (owner, Supabase SQL Editor): the facilitator passphrase. See supabase/README.md.',
 ].join('\n');
