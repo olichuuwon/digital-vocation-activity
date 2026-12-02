@@ -57,7 +57,7 @@ test('own run is highlighted, or pinned below when outside the top 20', async ({
   expect(calls.find((c) => c.name === 'run_rank')?.args).toEqual({ p_id: 777 });
 });
 
-test('tabs work with arrow keys; View all has an all-time list and a day filter', async ({ page }) => {
+test('tabs work with arrow keys; View all lists the latest runs and has a day filter', async ({ page }) => {
   const calls = await mockSupabase(page, {
     leaderboard_today: () => ({ body: todayRows }),
     leaderboard_all: (args) =>
@@ -71,13 +71,13 @@ test('tabs work with arrow keys; View all has an all-time list and a day filter'
   const all = page.getByRole('tab', { name: 'View all' });
   await expect(all).toBeFocused();
   await expect(all).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('Top 50 of all time')).toBeVisible();
+  await expect(page.getByText('Latest 50 runs, newest first.', { exact: false })).toBeVisible();
   await expect(page.getByTestId('board-row').first()).toContainText('30 Sep 2026');
   expect(calls.at(-1)).toEqual({ name: 'leaderboard_all', args: { p_date: null } });
 
-  await page.getByLabel('Day').fill('2026-10-01');
+  await page.getByLabel('Day', { exact: true }).fill('2026-10-01');
   await expect(page.getByText('No players on this day.')).toBeVisible();
-  await expect(page.getByText('Top 50 on 1 Oct 2026')).toBeVisible();
+  await expect(page.getByText('Runs on 1 Oct 2026, newest first.', { exact: false })).toBeVisible();
   expect(calls.at(-1)).toEqual({ name: 'leaderboard_all', args: { p_date: '2026-10-01' } });
 
   await page.getByRole('button', { name: 'All time' }).click();

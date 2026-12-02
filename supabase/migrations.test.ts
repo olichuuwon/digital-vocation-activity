@@ -15,7 +15,7 @@ import { allGeneratedNames, checkNickname } from '../src/net/moderation';
 const read = (f: string) => readFileSync(fileURLToPath(new URL(`./migrations/${f}`, import.meta.url)), 'utf8');
 /** Every migration, in order (as Supabase applies them). */
 const TEAM_ERA = ['0001_runs.sql', '0002_min_duration.sql', '0004_passphrase.sql', '0005_name_filter.sql', '0006_blocklist_refresh.sql'];
-const migration = [...TEAM_ERA, '0007_solo_board.sql'].map(read).join('\n');
+const migration = [...TEAM_ERA, '0007_solo_board.sql', '0008_latest_first.sql'].map(read).join('\n');
 
 const SUPABASE_LIKE_SETUP = `
   create role anon nologin;
@@ -424,8 +424,9 @@ describe('boards', () => {
     await seed([{ name: 'Yesterday', families: 1200, finishedAt: new Date(Date.now() - 86_400_000).toISOString() }]);
     await anonSubmit({ name: 'Today', families: 300 });
     expect((await today()).map((r) => r.group_name)).toEqual(['Today']);
-    expect((await allTime()).map((r) => r.group_name)).toEqual(['Yesterday', 'Today']);
-    const yDate = (await allTime())[0]!.board_date;
+    // View all: newest first, whatever the score.
+    expect((await allTime()).map((r) => r.group_name)).toEqual(['Today', 'Yesterday']);
+    const yDate = (await allTime())[1]!.board_date;
     expect((await allTime(yDate)).map((r) => r.group_name)).toEqual(['Yesterday']);
   });
 
@@ -457,7 +458,32 @@ describe('boards', () => {
       { group_name: 'Before midnight SGT', d: '2026-03-14' },
       { group_name: 'After midnight SGT', d: '2026-03-15' },
     ]);
-    expect((await allTime('2026-03-15')).map((r) => r.group_name)).toEqual(['Late UTC', 'After midnight SGT']);
+    expect((await allTime('2026-03-15')).map((r) => r.group_name)).toEqual(['Late UTC', 'After midnight SGT']); // 23:30 UTC is the later run
+  });
+
+  it('View all (0008): latest 50 first, each with its place on its own day', async () => {
+    const yesterday = new Date(Date.now() - 86_400_000);
+    await seed([
+      { name: 'Y best', families: 1000, finishedAt: new Date(yesterday.getTime() - 60_000).toISOString() },
+      { name: 'Y second', families: 400, finishedAt: yesterday.toISOString() },
+      { name: 'Hidden', families: 1200, finishedAt: new Date(Date.now() - 120_000).toISOString(), hidden: true },
+      { name: 'T low', families: 100, finishedAt: new Date(Date.now() - 60_000).toISOString() },
+      { name: 'T high', families: 900, finishedAt: new Date(Date.now() - 90_000).toISOString() },
+    ]);
+    expect((await allTime()).map((r) => [r.group_name, r.rank])).toEqual([
+      ['T low', 2],
+      ['T high', 1],
+      ['Y second', 2],
+      ['Y best', 1],
+    ]);
+    await seed(Array.from({ length: 60 }, (_, i) => ({ name: `N${i}`, families: i, finishedAt: new Date(Date.now() - (200 + i) * 1000).toISOString() })));
+    const capped = await allTime();
+    expect(capped).toHaveLength(50);
+    expect(capped[0]!.group_name).toBe('T low');
+  });
+
+  it('0008 is plain ASCII', () => {
+    expect([...read('0008_latest_first.sql')].every((c) => c.charCodeAt(0) < 128)).toBe(true);
   });
 
   it('server sets finished_at; the client cannot choose the board day', async () => {

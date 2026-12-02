@@ -158,7 +158,7 @@ Device info, IPs, emails and any other personal data are **never stored**. The n
 
 ### 3.6 Leaderboard
 - **Today** tab (default): resets 00:00 SGT, shows the top 20.
-- **View all** tab: all-time top 50, plus a date filter.
+- **View all** tab: the latest 50 runs, newest first, plus a date filter (that day's runs, newest first). Each row's # is its place on its own day's board (migration `0008`, Dec 2026).
 - Row: rank · nickname · families reached · finished at `HH:MM` (SGT clock time).
 - The player's own runs are highlighted, and the latest is pinned at the bottom if it's outside the top 20.
 - Visible from the home screen, the debrief and `/host`.
