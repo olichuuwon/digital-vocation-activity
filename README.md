@@ -1,6 +1,6 @@
 # Let's Ship It
 
-**Floods hit the city. Four teams, one system. Get supplies to 1,200 families.**
+**Floods hit the city. Four digital skills, one system. Get supplies to 1,200 families.**
 
 Let's Ship It is a short mobile web game about how the four **C4X Digital** specialisations in the Digital and Intelligence Service (DIS) work together:
 
