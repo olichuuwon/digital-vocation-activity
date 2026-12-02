@@ -474,8 +474,15 @@ describe('scoring (§7.4)', () => {
   });
 
   it('cloudScores normalises', () => {
-    expect(cloudScores({ manualUptime: 1.2, autoUptime: -1, cost: 120, budget: 60 })).toEqual({ manualUptime: 1, autoUptime: 0, costEfficiency: 0.5 });
+    expect(cloudScores({ manualUptime: 1.2, autoUptime: -1, cost: 120, budget: 60 })).toEqual({ manualUptime: 1, autoUptime: 0, costEfficiency: 0.5, answerShown: false });
     expect(cloudScores({ manualUptime: 0.6, autoUptime: 0.99, cost: 40, budget: 60 }).costEfficiency).toBe(1);
+  });
+
+  it('the shown answer caps the stage score below 3 stars', () => {
+    const s = cloudScores({ manualUptime: 0.6, autoUptime: 0.9956, cost: 40, budget: 60, answerShown: true });
+    expect(s.autoUptime).toBe(0.9956);
+    expect(cloudStars(cloudStageScore(s))).toBeLessThan(3);
+    expect(cloudStars(cloudStageScore({ ...s, answerShown: false }))).toBe(3);
   });
 });
 

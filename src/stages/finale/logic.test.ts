@@ -23,18 +23,38 @@ describe('finale content', () => {
 });
 
 describe('pipeline (§3.2)', () => {
-  it('a fresh run sits at the formula floor and a perfect run near 1200', () => {
-    expect(pipeline(newRun()).families).toBe(Math.round(1200 * (0.15 + 0.85 * 0.5 * 1 * 0.25)));
+  it('a fresh run sits at the formula floor and a perfect run leaves room for Live Ops', () => {
+    // Nothing solved: 3 unsolved puzzles cost 6 hints, so logic sits at its 0.55 floor.
+    expect(pipeline(newRun()).families).toBe(Math.round(1080 * (0.15 + 0.85 * 0.5 * 0.55 * 0.25)));
     const perfect = runWith({
       data: { accuracy: 1, fixedCount: 3, ruleChosen: true },
       ai: { labelAccuracy: 1, earlyGuessBonus: 1, auditCatch: 1, modelAccuracy: 0.98 },
       logic: { puzzlesSolved: 3, hintsUsed: 0, efficiency: 1, extraBlocks: 0 },
-      cloud: { manualUptime: 0.7, autoUptime: 1, costEfficiency: 1 },
+      cloud: { manualUptime: 0.7, autoUptime: 1, costEfficiency: 1, answerShown: false },
     });
     const p = pipeline(perfect);
     expect(p.model).toBe(0.98);
     expect(p.logic).toBe(1);
-    expect(p.families).toBe(Math.round(1200 * (0.15 + 0.85 * 0.98)));
+    expect(p.families).toBe(Math.round(1080 * (0.15 + 0.85 * 0.98)));
+  });
+
+  it('an unsolved puzzle costs as much as a shown answer (2 hints)', () => {
+    const timedOut = runWith({ logic: { puzzlesSolved: 2, hintsUsed: 0, efficiency: 1, extraBlocks: 0 } });
+    const answered = runWith({ logic: { puzzlesSolved: 3, hintsUsed: 2, efficiency: 1, extraBlocks: 0 } });
+    expect(pipeline(timedOut).logic).toBeCloseTo(0.84);
+    expect(pipeline(timedOut).logic).toBe(pipeline(answered).logic);
+    // Bonus solves on a replay never push it past the 3 core puzzles.
+    expect(pipeline(runWith({ logic: { puzzlesSolved: 5, hintsUsed: 0, efficiency: 1, extraBlocks: 0 } })).logic).toBe(1);
+  });
+
+  it('Stage 4: the shown answer caps scored uptime, and over budget costs uptime', () => {
+    const cloud = (c: Partial<GameState['scores']['cloud']>) =>
+      pipeline(runWith({ cloud: { manualUptime: 0.6, autoUptime: 0.9956, costEfficiency: 1, answerShown: false, ...c } })).uptime;
+    expect(cloud({})).toBe(0.9956);
+    expect(cloud({ answerShown: true })).toBe(0.97);
+    // Maxed-out and over budget (99.85%, half the money's worth) loses to a sensible setup.
+    expect(cloud({ autoUptime: 0.9985, costEfficiency: 0.5 })).toBeCloseTo(0.9985 * 0.9);
+    expect(cloud({ autoUptime: 0.9985, costEfficiency: 0.5 })).toBeLessThan(cloud({}));
   });
 });
 
@@ -69,7 +89,7 @@ describe('live ops scoring', () => {
 
 describe('matchRanking (§8.3)', () => {
   it('puts the strongest stage first and lists all four', () => {
-    const r = runWith({ cloud: { manualUptime: 0.6, autoUptime: 0.995, costEfficiency: 1 } });
+    const r = runWith({ cloud: { manualUptime: 0.6, autoUptime: 0.995, costEfficiency: 1, answerShown: false } });
     const m = matchRanking(r);
     expect(m).toHaveLength(4);
     expect(m[0]!.team).toBe('cloud');

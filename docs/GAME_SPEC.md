@@ -105,8 +105,10 @@ interface GameState {
 - Stage 3 puzzles use the **player's own model** as a block. If modelAccuracy < 0.8, Level 3 shows some trucks mis-routed "because the AI misread the request". This tells players the result came from their own earlier choices.
 - Stage 4 traffic volume scales with how good the app is: a better app means more users, and a harder but prouder launch.
 - **Finale formula**
-  `families = round(1200 * (0.15 + 0.85 * modelAccuracy * logicScore * (0.25 + 0.75 * cloudUptime)))`
-  where `logicScore = clamp(1 - 0.08*hints - 0.05*extraBlocks, 0.55, 1)`.
+  `families = round(1080 * (0.15 + 0.85 * modelAccuracy * logicScore * (0.25 + 0.75 * cloudUptime)))`
+  where `logicScore = clamp(1 - 0.08*(hints + 2*unsolvedPuzzles) - 0.05*extraBlocks, 0.55, 1)`.
+  `cloudUptime` is capped at 0.97 if the Stage 4 answer was shown, and over budget it is scaled by `0.8 + 0.2*costEfficiency`.
+  Live Ops then adds up to +120, clamped to 1200. (Until Dec 2026 the base was 1200, so careful runs all tied at 1200.)
 - Show this chain visually in the finale (§8).
 
 ### 3.3 Feedback / juice (required everywhere)

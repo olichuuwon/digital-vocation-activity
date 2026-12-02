@@ -13,7 +13,8 @@ export const gameStateSchema = z.object({
     ai: z.object({ labelAccuracy: unit, earlyGuessBonus: unit, auditCatch: unit, modelAccuracy: unit }),
     // extraBlocks was added later; older saves default to 0.
     logic: z.object({ puzzlesSolved: count, hintsUsed: count, efficiency: unit, extraBlocks: count.default(0) }),
-    cloud: z.object({ manualUptime: unit, autoUptime: unit, costEfficiency: unit }),
+    // answerShown was added later; older saves default to false.
+    cloud: z.object({ manualUptime: unit, autoUptime: unit, costEfficiency: unit, answerShown: z.boolean().default(false) }),
     finale: z.object({ familiesReached: count, incidentsRouted: count }),
   }),
   stars: z.object({ data: star, ai: star, logic: star, cloud: star }),

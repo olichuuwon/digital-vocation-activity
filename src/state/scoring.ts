@@ -4,6 +4,9 @@
 /** Upper bound of the finale "families reached" figure (spec §3.2 finale formula). */
 export const MAX_FAMILIES = 1200;
 
+/** The stage chain's ceiling: Live Ops adds up to +120 on top, so strong runs spread out below 1200 instead of tying (owner, 2 Dec 2026). */
+export const BASE_FAMILIES = 1080;
+
 /** Clamp `x` into [lo, hi]. NaN is treated as `lo` so bad input never propagates (spec §3.1: values normalised). */
 export function clamp(x: number, lo: number, hi: number): number {
   if (Number.isNaN(x)) return lo;
@@ -29,9 +32,9 @@ export function logicScore(hints: number, extraBlocks: number): number {
 
 /**
  * Finale formula (spec §3.2):
- * round(1200 * (0.15 + 0.85 * modelAcc * logicScore * (0.25 + 0.75*cloudUptime))).
+ * round(1080 * (0.15 + 0.85 * modelAcc * logicScore * (0.25 + 0.75*cloudUptime))) (was 1200; see BASE_FAMILIES).
  */
 export function familiesReached(modelAcc: number, logic: number, cloudUptime: number): number {
   const chain = unit(modelAcc) * unit(logic) * (0.25 + 0.75 * unit(cloudUptime));
-  return Math.round(MAX_FAMILIES * (0.15 + 0.85 * chain));
+  return Math.round(BASE_FAMILIES * (0.15 + 0.85 * chain));
 }

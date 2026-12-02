@@ -8,7 +8,8 @@ export interface Scores {
   ai: { labelAccuracy: number; earlyGuessBonus: number; auditCatch: number; modelAccuracy: number };
   /** hintsUsed and extraBlocks feed logicScore (§3.2); extraBlocks = blocks over par, summed. */
   logic: { puzzlesSolved: number; hintsUsed: number; efficiency: number; extraBlocks: number };
-  cloud: { manualUptime: number; autoUptime: number; costEfficiency: number };
+  /** answerShown: the Stage 4 suggested setup was shown (after 2 tweaks), which caps scored uptime. */
+  cloud: { manualUptime: number; autoUptime: number; costEfficiency: number; answerShown: boolean };
   finale: { familiesReached: number; incidentsRouted: number };
 }
 

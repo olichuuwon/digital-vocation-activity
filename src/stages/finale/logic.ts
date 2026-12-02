@@ -1,6 +1,7 @@
 // Finale "Mission Live" + Debrief logic (spec §8, formula §3.2). Pure: no React, no DOM.
 import type { FinaleContent, Team } from '../../content/finaleSchema';
 import { TEAMS } from '../../content/finaleSchema';
+import { scoredUptime } from '../../sim/cluster';
 import { clamp, familiesReached, logicScore, MAX_FAMILIES } from '../../state/scoring';
 import type { GameState } from '../../state/types';
 import { shuffleInPlace, type Rng } from '../data/logic';
@@ -28,8 +29,10 @@ export interface Pipeline {
 export function pipeline(run: GameState): Pipeline {
   const { data, ai, logic, cloud } = run.scores;
   const model = clamp(ai.modelAccuracy, 0.5, 0.98);
-  const lg = logicScore(logic.hintsUsed, logic.extraBlocks);
-  return { data: clamp(data.accuracy, 0, 1), model, logic: lg, uptime: clamp(cloud.autoUptime, 0, 1), families: familiesReached(model, lg, cloud.autoUptime) };
+  // An unsolved core puzzle costs the same as a shown answer (2 hints), so letting the clock run out isn't free.
+  const lg = logicScore(logic.hintsUsed + 2 * Math.max(0, LOGIC_DEALT - logic.puzzlesSolved), logic.extraBlocks);
+  const uptime = scoredUptime(cloud);
+  return { data: clamp(data.accuracy, 0, 1), model, logic: lg, uptime, families: familiesReached(model, lg, uptime) };
 }
 
 export interface DealtIncident {

@@ -793,21 +793,38 @@ export function costEfficiency(cost: number, budget: number): number {
 }
 
 /** GameState['scores']['cloud']. */
-export function cloudScores(r: { manualUptime: number; autoUptime: number; cost: number; budget: number }): Scores['cloud'] {
+export function cloudScores(r: { manualUptime: number; autoUptime: number; cost: number; budget: number; answerShown?: boolean }): Scores['cloud'] {
   return {
     manualUptime: clamp(r.manualUptime, 0, 1),
     autoUptime: clamp(r.autoUptime, 0, 1),
     costEfficiency: costEfficiency(r.cost, r.budget),
+    answerShown: r.answerShown ?? false,
   };
 }
 
+/** Uptime the score counts after the suggested setup was shown (no dead ends, but not full marks). */
+export const ANSWER_UPTIME = 0.97;
+
 /**
- * Stage score 0–1: u = clamp((autoUptime − 0.80) / (0.99 − 0.80), 0, 1); under budget → u,
+ * The uptime that scores (families and stars): capped at ANSWER_UPTIME once the answer was shown,
+ * and over budget scales it by 0.8 + 0.2 × costEfficiency, so maxing every setting doesn't win.
+ * The raw uptime is still what the result screen shows.
+ */
+export function scoredUptime(c: Scores['cloud']): number {
+  const u = c.answerShown ? Math.min(c.autoUptime, ANSWER_UPTIME) : c.autoUptime;
+  const e = clamp(c.costEfficiency, 0, 1);
+  return clamp(e >= 1 ? u : u * (0.8 + 0.2 * e), 0, 1);
+}
+
+/**
+ * Stage score 0–1: u = clamp((autoUptime − 0.80) / (0.99 − 0.80), 0, 1), with uptime capped at
+ * ANSWER_UPTIME if the answer was shown; under budget → u,
  * over budget → u × 0.8 × costEfficiency (so over budget can never reach 3★). Manual uptime
  * is not scored: Phase A is meant to hurt.
  */
 export function cloudStageScore(c: Scores['cloud']): number {
-  const u = clamp((c.autoUptime - ZERO_SCORE_UPTIME) / (THREE_STAR_UPTIME - ZERO_SCORE_UPTIME), 0, 1);
+  const up = c.answerShown ? Math.min(c.autoUptime, ANSWER_UPTIME) : c.autoUptime;
+  const u = clamp((up - ZERO_SCORE_UPTIME) / (THREE_STAR_UPTIME - ZERO_SCORE_UPTIME), 0, 1);
   return c.costEfficiency >= 1 ? u : u * 0.8 * clamp(c.costEfficiency, 0, 1);
 }
 

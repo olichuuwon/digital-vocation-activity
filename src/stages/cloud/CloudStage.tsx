@@ -163,7 +163,7 @@ export default function CloudStage({ run, debug }: { run: GameState; debug: bool
   if (phase === 'reality') return <RealityCheck check={realityCheck('cloud-end')} onDone={() => setPhase('result')} />;
 
   const auto = saved.auto ?? { uptime: 0, cost: 0, budget: traffic.budget };
-  const scores = cloudScores({ manualUptime: saved.manualUptime ?? 0, autoUptime: auto.uptime, cost: auto.cost, budget: auto.budget });
+  const scores = cloudScores({ manualUptime: saved.manualUptime ?? 0, autoUptime: auto.uptime, cost: auto.cost, budget: auto.budget, answerShown: saved.tweaks >= MAX_TWEAKS });
   const stars = cloudStars(cloudStageScore(scores));
   const heading = [c.result.heading0, c.result.heading1, c.result.heading2, c.result.heading3][stars]!;
   return (

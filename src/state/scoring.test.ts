@@ -1,4 +1,4 @@
-import { clamp, familiesReached, logicScore, MAX_FAMILIES, modelAccuracy } from './scoring';
+import { BASE_FAMILIES, clamp, familiesReached, logicScore, MAX_FAMILIES, modelAccuracy } from './scoring';
 
 describe('clamp', () => {
   it('bounds values and handles NaN', () => {
@@ -14,15 +14,16 @@ describe('bounds', () => {
     expect(modelAccuracy(0, 0, 0)).toBe(0.5);
     expect(logicScore(100, 100)).toBe(0.55);
     const fam = familiesReached(modelAccuracy(0, 0, 0), logicScore(100, 100), 0);
-    expect(fam).toBe(Math.round(1200 * (0.15 + 0.85 * 0.5 * 0.55 * 0.25)));
-    expect(fam).toBe(250);
+    expect(fam).toBe(Math.round(1080 * (0.15 + 0.85 * 0.5 * 0.55 * 0.25)));
+    expect(fam).toBe(225);
   });
 
   it('all-perfect inputs give maximums', () => {
     expect(modelAccuracy(1, 1, 1)).toBeCloseTo(0.98, 12);
     expect(logicScore(0, 0)).toBe(1);
     const fam = familiesReached(modelAccuracy(1, 1, 1), logicScore(0, 0), 1);
-    expect(fam).toBe(Math.round(1200 * (0.15 + 0.85 * 0.98)));
+    // 1062: Live Ops (+120 max) can lift it toward 1200 without everyone tying there.
+    expect(fam).toBe(Math.round(1080 * (0.15 + 0.85 * 0.98)));
     expect(fam).toBeLessThanOrEqual(MAX_FAMILIES);
   });
 });
@@ -36,8 +37,8 @@ describe('clamping out-of-range inputs', () => {
     expect(logicScore(-3, -10)).toBe(1);
   });
   it('familiesReached clamps inputs to [0,1]', () => {
-    expect(familiesReached(2, 2, 2)).toBe(MAX_FAMILIES);
-    expect(familiesReached(-1, -1, -1)).toBe(Math.round(1200 * 0.15));
+    expect(familiesReached(2, 2, 2)).toBe(BASE_FAMILIES);
+    expect(familiesReached(-1, -1, -1)).toBe(Math.round(1080 * 0.15));
   });
 });
 
@@ -49,13 +50,13 @@ describe('hand-computed mid values', () => {
   it('logicScore(2, 1) = 0.79', () => {
     expect(logicScore(2, 1)).toBeCloseTo(0.79, 10);
   });
-  it('familiesReached(0.8336, 0.79, 0.9) = 801', () => {
-    // 0.8336*0.79*0.925 = 0.6091532; 0.15 + 0.85*that = 0.66778; *1200 = 801.34
-    expect(familiesReached(0.8336, 0.79, 0.9)).toBe(801);
+  it('familiesReached(0.8336, 0.79, 0.9) = 721', () => {
+    // 0.8336*0.79*0.925 = 0.6091532; 0.15 + 0.85*that = 0.66778; *1080 = 721.2
+    expect(familiesReached(0.8336, 0.79, 0.9)).toBe(721);
   });
-  it('familiesReached(0.5, 1, 0) = 308', () => {
-    // 0.15 + 0.85*0.5*1*0.25 = 0.25625; *1200 = 307.5 -> 308
-    expect(familiesReached(0.5, 1, 0)).toBe(308);
+  it('familiesReached(0.5, 1, 0) = 277', () => {
+    // 0.15 + 0.85*0.5*1*0.25 = 0.25625; *1080 = 276.75 -> 277
+    expect(familiesReached(0.5, 1, 0)).toBe(277);
   });
 });
 
