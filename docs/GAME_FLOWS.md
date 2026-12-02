@@ -11,7 +11,7 @@ Screenshots were taken on 2 Dec 2026 at phone size (360 × 740): the run from a 
 ```
 Home ── Play ── Nickname ──┐
                            ▼
-Prologue → Stage 1 Data → Stage 2 AI → Stage 3 Software → Stage 4 Cloud → Finale → Debrief (+ rank)
+Prologue → Stage 1 Data → Stage 2 AI → Stage 3 Software → Stage 4 Cloud → Finale → Debrief (score saved)
                                                                                      │
                                            "There's more" → Replay with bonus levels ◄┘
 ```
@@ -48,7 +48,7 @@ Every briefing goes straight into its tutorial.
 ![Stage 4](flows/solo-stage4.png)
 
 ### Finale and debrief
-The pipeline shows your numbers, then you route 8 live incidents to the right team (**Next incident** skips the pause after each answer). The debrief card fits one screen for a screenshot, and shows the nickname and today's rank. Underneath, a **There's more** callout and the main button, **Replay with bonus levels**, invite a replay; **New run** starts over.
+The pipeline shows your numbers, then you route 8 live incidents to the right team (**Next incident** skips the pause after each answer). The debrief card fits one screen for a screenshot, and shows the nickname, the run time and "Score saved". There's no rank on the phone: the facilitator reveals the leaderboard at the end of the event. Underneath, a **There's more** callout and the main button, **Replay with bonus levels**, invite a replay; **New run** starts over.
 ![Finale](flows/solo-finale.png)
 
 ### Replays unlock the bonus levels
@@ -96,6 +96,6 @@ Team play (2–4 phones taking turns) was removed on 2 Dec 2026 after playtests.
 | Suite | Command | What it covers |
 |---|---|---|
 | **Unit** (489 tests) | `npm run test` | Scoring formulas, the Stage 3 puzzle solver, the Stage 4 cluster sim, deck building, hints, timers, bonus levels on replays, the nickname filter and score queue, content checks, and the SQL security rules (in-memory Postgres) |
-| **End-to-end** (110 runs, iPhone 12 + Pixel 5) | `npm run e2e` | Each stage played well and badly, bonus levels on replays, resume, finale and the "There's more" replay, the nickname screen and the rank reveal, leaderboard, `/host`, offline, privacy, and an axe accessibility scan in light and dark |
+| **End-to-end** (110 runs, iPhone 12 + Pixel 5) | `npm run e2e` | Each stage played well and badly, bonus levels on replays, resume, finale and the "There's more" replay, the nickname screen and the saved score on the debrief, leaderboard, `/host`, offline, privacy, and an axe accessibility scan in light and dark |
 | **Live security** | `npm run live:security` | The deployed site's security headers, and migrations 0005–0007 applied (read-only) |
 | **Screenshots** | `node e2e-live/capture-flows.mjs` | Regenerates every image in this file |

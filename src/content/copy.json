@@ -68,9 +68,9 @@
     "count": "{count} runs on the board."
   },
   "rank": {
-    "submitting": "Adding you to today's board…",
-    "rank": "You're #{rank} today",
-    "onBoard": "You're on the board",
+    "submitting": "Saving your score…",
+    "time": "Time: {min} min {sec} s",
+    "onBoard": "Score saved. The leaderboard comes at the end.",
     "notRanked": "This run couldn't go on the board.",
     "notRankedQuick": "Too quick for the board: the run was under the minimum time.",
     "notRankedName": "That nickname can't go on the board.",

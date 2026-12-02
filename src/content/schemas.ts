@@ -65,7 +65,7 @@ export const copySchema = z.object({
   }),
   /** Debrief: where this run landed on today's board. */
   rank: z.object({
-    submitting: text, rank: text, onBoard: text, notRanked: text, notRankedQuick: text, notRankedName: text,
+    submitting: text, time: text, onBoard: text, notRanked: text, notRankedQuick: text, notRankedName: text,
     notRankedDebug: text, noName: text, retrying: text,
   }),
   host: z.object({

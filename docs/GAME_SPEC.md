@@ -339,7 +339,7 @@ Use the specialisation names on the routing buttons: Data Science · AI Engineer
   - **Cloud Engineering**: keeps systems running at scale, automatically.
 - **What you learned** (one line per stage, based on what they actually did), e.g. *"You cleaned 20 records by hand and saw how one rule cleans millions."*
 - **Why digital matters to DIS**: 2–3 short cards on how data, AI, software and cloud work *together* to support defence and missions like disaster relief. Drafted, then **approved by the project owner** before release.
-- The nickname and a leaderboard rank reveal ("You're #3 today").
+- The nickname, the run time (e.g. "Time: 14 min 32 s") and "Score saved. The leaderboard comes at the end." No rank on the phone: the facilitator reveals the board and gives prizes at the end of the event (owner, Dec 2026).
 - **"Replay with bonus levels"** (the main button) and **"New run"**: a "🔓 There's more!" callout, then a stage picker that shows how many bonus levels each stage adds. A replay plays that one stage, then returns to these results. Also on Home while the last run is finished.
 - End card designed to be **screenshot-friendly** (fits one screen, shows the score, rank title, date and the nickname, never a real name).
 

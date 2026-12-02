@@ -10,7 +10,7 @@ node e2e-live/capture-flows.mjs [solo|replay|board]   # screenshots for docs/GAM
 
 - Screenshot runs intercept score submission, so nothing is written to the real leaderboard.
 - By default these run against the deployed site. The phones play with `?debug=1`, and debug runs are never ranked, so the deployed site checks that nothing is submitted and the debrief says "Test run".
-- To check the real submit path and the rank reveal, use a local build made with `VITE_ALLOW_DEBUG_SUBMIT=1` (it reads `.env.local`). Use two terminal tabs: a server started with `&` gets paused by the shell and stops answering.
+- To check the real submit path and the "Score saved" message, use a local build made with `VITE_ALLOW_DEBUG_SUBMIT=1` (it reads `.env.local`). Use two terminal tabs: a server started with `&` gets paused by the shell and stops answering.
   ```
   # Tab 1 (leave it running)
   VITE_ALLOW_DEBUG_SUBMIT=1 npm run build && npx vite preview --port 4173

@@ -88,7 +88,7 @@ test('Finale: a reload right after the last incident still reaches the debrief (
   await expect(page.getByRole('button', { name: 'Replay with bonus levels' })).toBeVisible();
 });
 
-test('Finale: the debrief puts the run on the board under its nickname and shows the rank', async ({ page }) => {
+test('Finale: the debrief puts the run on the board under its nickname and shows the run time, not a rank', async ({ page }) => {
   test.setTimeout(150_000);
   const calls = await mockSupabase(page, {
     submit_run: () => ({ body: { id: 77, rank_today: 3 } }),
@@ -102,7 +102,10 @@ test('Finale: the debrief puts the run on the board under its nickname and shows
   await playLiveOps(page, true);
   const rank = page.getByTestId('run-rank');
   await expect(rank).toContainText('Swift Kingfisher');
-  await expect(rank).toContainText("You're #3 today");
+  // No rank on the phone (the board is revealed at the end): the score is saved and the run time shown.
+  await expect(rank).toContainText('Score saved');
+  await expect(rank).not.toContainText('#3');
+  await expect(page.getByTestId('run-time')).toHaveText(/^Time: \d+ min \d+ s$/);
   const sent = calls.filter((c) => c.name === 'submit_run');
   expect(sent.length).toBeGreaterThanOrEqual(1);
   // Nickname and score only: no device data, and always a one-player row.
@@ -110,9 +113,9 @@ test('Finale: the debrief puts the run on the board under its nickname and shows
     ['p_duration_sec', 'p_families', 'p_group_name', 'p_group_size', 'p_group_token', 'p_mode'].sort(),
   );
   expect(sent[0]!.args).toMatchObject({ p_group_name: 'Swift Kingfisher', p_group_size: 1 });
-  // A reload asks again with the same token (the server returns the same row), so the rank stays.
+  // A reload asks again with the same token (the server returns the same row): still one row.
   const token = sent[0]!.args.p_group_token;
   await page.reload();
-  await expect(page.getByTestId('run-rank')).toContainText("You're #3 today");
+  await expect(page.getByTestId('run-rank')).toContainText('Score saved');
   expect(calls.filter((c) => c.name === 'submit_run').every((c) => c.args.p_group_token === token)).toBe(true);
 });
