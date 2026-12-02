@@ -2,7 +2,7 @@
 
 A picture guide to what players see in a run (solo, one phone each; team play was removed in Dec 2026), replays with bonus levels, what happens when things go wrong, and what each automated test checks.
 
-Screenshots were taken on 2 Dec 2026 at phone size (360 × 740): the run from a local production build, the leaderboard and `/host` from the live site. The replay and Stage 3 guided strips are from 17 Oct 2026 (those screens haven't changed). Regenerate them with `node e2e-live/capture-flows.mjs` (see `e2e-live/README.md`).
+Screenshots were taken on 2 Dec 2026 at phone size (360 × 740): the run from a local production build, the leaderboard and `/host` from the live site. The replay strip is from earlier the same day. Regenerate them with `node e2e-live/capture-flows.mjs` (see `e2e-live/README.md`).
 
 ---
 
@@ -43,7 +43,7 @@ Every briefing goes straight into its tutorial.
 ![Stage 2](flows/solo-stage2.png)
 ![Stage 3](flows/solo-stage3.png)
 
-**Stage 3 is guided.** The tutorial highlights each block to tap ("Step 1 of 4"), then Run. After one failed run, a dashed **next step** appears in the program; one tap adds it. In Choose the Road the If block is already in place. Every level has 30 s more than before, and 3★ needs 80%.
+**Stage 3 tutorial is guided.** The tutorial highlights each block to tap ("Step 1 of 4"), then Run. In the levels, help follows the house rule: a text hint after 2 failed runs, **Show me** after 3. In Choose the Road the If block is already in place. Every level has 30 s more than before, and 3★ needs 80%.
 ![Stage 3 guided](flows/solo-stage3-guided.png)
 ![Stage 4](flows/solo-stage4.png)
 

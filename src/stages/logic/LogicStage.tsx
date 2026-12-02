@@ -243,8 +243,6 @@ function PlayLevel({
   /** The run on screen: trace position, auto-play, and whether its result has been judged yet. */
   const [running, setRunning] = useState<{ result: RunResult; i: number; auto: boolean; judged: boolean } | null>(null);
   const [solved, setSolved] = useState<RunResult | null>(null);
-  /** The player tapped the ghost next step at least once (counts as a hint). */
-  const [ghostUsed, setGhostUsed] = useState(false);
   const headingRef = useScreenHeading<HTMLHeadingElement>(levelName(level.id));
   const announce = useAnnouncer((a) => a.announce);
   const relaxed = useRelaxed();
@@ -263,11 +261,11 @@ function PlayLevel({
   }, []);
   const assist: Assist = answerShown ? 'answer' : nextAssist(failedRuns);
   const used = blockCount(program);
-  // Guided help: the next step towards the level's solution. The tutorial walks through every
-  // block (palette highlight + coach line); other levels show the ghost once the hint is on.
+  // Guided help is for the tutorial only: it walks through every block (palette highlight + coach
+  // line + ghost). Other levels get a text hint after 2 failed runs and Show me after 3 (owner, Dec 2026).
   const next = !solved && !answerShown ? nextStep(program, level.solution) : null;
   const guideOp = isTutorial && next?.kind === 'add' ? next.block.op : null;
-  const showGhost = !!next && !guideOp && (isTutorial || assist === 'hint');
+  const showGhost = !!next && !guideOp && isTutorial;
   const coach = isTutorial && !solved
     ? next
       ? guideOp
@@ -284,7 +282,7 @@ function PlayLevel({
   const outcome = (ok: boolean, res?: RunResult): LevelOutcome => ({
     levelId: level.id,
     solved: ok,
-    assist: answerShown ? 'answer' : ghostUsed ? 'hint' : 'none',
+    assist: answerShown ? 'answer' : assist,
     blocks: used,
     par: level.par,
     failedRuns,
@@ -450,7 +448,6 @@ function PlayLevel({
         failedAddr={failStep?.addr ?? null}
         swap={isDebug ? { maxEdits: level.maxEdits ?? 2, changed: (p) => blocksChanged(level.prebuilt ?? [], p) } : undefined}
         ghost={showGhost ? next : null}
-        onGhost={() => setGhostUsed(true)}
         guideOp={guideOp}
         coach={coach}
         dock={

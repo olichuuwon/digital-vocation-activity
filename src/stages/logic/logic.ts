@@ -93,5 +93,5 @@ export function toLogicScores(outcomes: readonly LevelOutcome[]): Scores['logic'
  * block) comes after 1 failed run, the full answer ("Show me") after 3.
  */
 export function nextAssist(failedRuns: number): HintLevel {
-  return failedRuns >= 3 ? 'answer' : failedRuns >= 1 ? 'hint' : 'none';
+  return failedRuns >= 3 ? 'answer' : failedRuns >= 2 ? 'hint' : 'none';
 }

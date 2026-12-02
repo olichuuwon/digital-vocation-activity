@@ -57,7 +57,7 @@ One length for everyone: **≈ 16 min of play** (core levels). It fits the 20-mi
 | Prologue | 1 min | ~0.5 min | Mission briefing, 10-sec "how to play" |
 | Stage 1: Data | 3 min | ~2.5–3 min (estimate) | §4 |
 | Stage 2: AI | 3 min | ~2–2.5 min (QA measured 127 s) | §5 |
-| Stage 3: Problem solving | 3 min | ~3.5–4 min (QA measured 241 s before the guided help; the 💡 ghost should shorten it) | §6 |
+| Stage 3: Problem solving | 3 min | ~3.5–4 min (QA measured 241 s; re-time it now the ghost is tutorial-only) | §6 |
 | Stage 4: Cloud/SRE | 3 min | ~3 min (estimate after the 45 s storms) | §7 |
 | Finale: Mission Live | 2 min | ~2 min | §8 |
 | Debrief & roles | 1 min | ~1 min | §8.3 |
@@ -248,8 +248,8 @@ A small top-down grid map (6×6 to 8×8) with a depot, roads, flooded tiles and 
 | Bonus L5 Ask the AI | Integration | Houses need different supplies. Use the AI block. Low modelAccuracy leads to some wrong drops (tied to Stage 2). | 8 | 105 s |
 
 - **Run** animates the truck step by step. **Step** button available. Unlimited attempts.
-- **Guided help:** after **1** failed run, a hint plus a dashed **💡 ghost "next step"** in the program (add this block / change this one / set Repeat ×N / remove this one); one tap applies it. After 3 failed runs, **Show me** loads a working program.
-- Scoring: solved + under block limit = 3★. Tapping the ghost counts as a hint and Show me as an answer; **3★ at 80%**, so one hint still earns 3★.
+- **Help:** the tutorial walks through every block (highlighted block, coach line, dashed **💡 ghost** next step). In the levels there is no ghost: after **2** failed runs a text hint shows, and after 3 **Show me** loads a working program (owner, Dec 2026: the ghost felt like spoon-feeding).
+- Scoring: solved + under block limit = 3★. Reaching the text hint counts as a hint and Show me as an answer; **3★ at 80%**, so one hint still earns 3★.
 - In the finale's `logicScore`, each core puzzle left unsolved (timed out) counts as 2 hints, the same as Show me (Dec 2026).
 - Tap-to-add and tap-to-remove are required. Drag-to-reorder is a nice-to-have. Must work one-handed on 360px width.
 

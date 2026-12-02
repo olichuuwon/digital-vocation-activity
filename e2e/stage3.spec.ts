@@ -114,7 +114,7 @@ test('Stage 3 replay: Bonus: Debug It swaps a block, and Bonus: Ask the AI runs'
   await expect(page.getByRole('heading', { name: 'That was programming' })).toBeVisible();
 });
 
-test('Stage 3: one failed run brings the ghost step, and tapping it builds the program', async ({ page }) => {
+test('Stage 3 levels: no ghost step; a text hint after 2 failed runs, Show me after 3', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto('/?debug=1&stage=3');
   await page.getByRole('button', { name: 'Start building' }).click();
@@ -122,13 +122,22 @@ test('Stage 3: one failed run brings the ghost step, and tapping it builds the p
   await runAndWait(page);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
-  await expect(page.getByTestId('ghost')).toHaveCount(0);
   await block(page, 'Turn left').click();
+  const hint = page.getByTestId('hint');
   await runAndWait(page);
-  // Hint after 1 failed run: the ghost suggests the next change; following it solves the level.
-  const ghost = page.getByTestId('ghost');
-  await expect(ghost).toBeVisible();
-  for (let i = 0; i < 12 && (await ghost.count()); i++) await ghost.click();
+  // 1 failed run: nothing yet (owner: no spoon-feeding).
+  await expect(page.getByTestId('ghost')).toHaveCount(0);
+  await expect(hint).toBeEmpty();
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await runAndWait(page);
+  // 2 failed runs: a text hint, still no ghost and no answer.
+  await expect(hint).toContainText('Hint');
+  await expect(page.getByTestId('ghost')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Show me' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await runAndWait(page);
+  // 3 failed runs: Show me loads a working program.
+  await page.getByRole('button', { name: 'Show me' }).click();
   await runAndWait(page);
   await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
 });

@@ -218,9 +218,12 @@ async function stage3() {
   await click(p, 'Continue');
   await click(p, 'Start');
   await block(p, 'Turn left').click();
-  await runAndWait(p);
+  for (let i = 0; i < 2; i++) {
+    if (i) await click(p, 'Reset');
+    await runAndWait(p);
+  }
   await p.waitForTimeout(2600);
-  g.push({ file: await shot(p, 's3-ghost'), label: '1 failed run: tap the next step' });
+  g.push({ file: await shot(p, 's3-hint'), label: '2 failed runs: a text hint' });
   // Choose the Road, with the If block already in place.
   await p.evaluate(() => {
     const saved = JSON.parse(localStorage.getItem('ship-it'));
