@@ -3,7 +3,7 @@ import { boardRow, mockSupabase } from './supabaseMock';
 
 // `vite preview` serves vercel.json's security headers (vite.config.ts), so this checks the real
 // Content-Security-Policy doesn't block anything the game needs: QR images, styles, the
-// service worker, Supabase calls and the group relay.
+// service worker and Supabase calls.
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -25,7 +25,7 @@ test('sends the security headers', async ({ page }) => {
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
 });
 
-test('home, leaderboard, host and a team lobby run without CSP violations', async ({ page }) => {
+test('home, leaderboard, host and the nickname screen run without CSP violations', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Leaderboard' }).click();
   await expect(page.getByTestId('board-row').first()).toBeVisible();
@@ -36,16 +36,11 @@ test('home, leaderboard, host and a team lobby run without CSP violations', asyn
   await expect(page.locator('img[src^="data:"]').first()).toBeVisible();
   expect(await violations(page)).toEqual([]);
 
-  // A real team lobby over the relay (WebSocket connect-src), with its QR code.
   await page.goto('/');
-  await page.getByRole('button', { name: 'Play as a team' }).click();
-  await page.getByRole('button', { name: 'Create a team' }).click();
-  await page.getByRole('button', { name: /Type our own name/ }).click();
-  await page.getByLabel('Team name').fill('Policy Pandas');
-  await page.getByLabel('Your nickname').fill('Dev');
-  await page.getByRole('button', { name: 'Create team' }).click();
-  await expect(page.getByTestId('group-name')).toHaveText('Policy Pandas', { timeout: 15_000 });
-  await expect(page.locator('img[src^="data:"]').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Suggest a name' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByTestId('prologue-heading')).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
 

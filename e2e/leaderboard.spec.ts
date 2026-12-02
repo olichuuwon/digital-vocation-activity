@@ -3,7 +3,7 @@ import { boardRow, mockSupabase } from './supabaseMock';
 
 test.use({ serviceWorkers: 'block' });
 
-const todayRows = [boardRow(1, 101, 'Swift Kingfisher', 1100), boardRow(2, 42, 'Bold Merlion', 950, { group_size: 4 })];
+const todayRows = [boardRow(1, 101, 'Swift Kingfisher', 1100), boardRow(2, 42, 'Bold Merlion', 950)];
 
 async function openBoard(page: import('@playwright/test').Page, query = '') {
   await page.goto(`/${query}`);
@@ -13,10 +13,10 @@ async function openBoard(page: import('@playwright/test').Page, query = '') {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => (localStorage.clear(), localStorage.setItem('ship-it-team-done', '1')));
+  await page.evaluate(() => localStorage.clear());
 });
 
-test('Today tab shows ranked rows with size, families and HH:MM SGT', async ({ page }) => {
+test('Today tab shows ranked rows with nickname, families and HH:MM SGT', async ({ page }) => {
   const calls = await mockSupabase(page, { leaderboard_today: () => ({ body: todayRows }) });
   await openBoard(page);
   const today = page.getByRole('tab', { name: 'Today' });
@@ -28,19 +28,19 @@ test('Today tab shows ranked rows with size, families and HH:MM SGT', async ({ p
   await expect(rows.nth(0)).toContainText('Swift Kingfisher');
   await expect(rows.nth(0)).toContainText('1,100 families');
   await expect(rows.nth(0)).toContainText('14:05');
-  await expect(rows.nth(1)).toContainText('4');
+  await expect(rows.nth(1)).toContainText('Bold Merlion');
   expect(calls.map((c) => c.name)).toEqual(['leaderboard_today']);
   await expect(page).toHaveTitle(/Leaderboard · Let's Ship It/);
 });
 
-test('own team is highlighted, or pinned below when outside the top 20', async ({ page }) => {
+test('own run is highlighted, or pinned below when outside the top 20', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ship-it-own-runs', '[42]'));
   await mockSupabase(page, { leaderboard_today: () => ({ body: todayRows }) });
   await openBoard(page);
   const own = page.locator('[data-own]');
   await expect(own).toHaveCount(1);
   await expect(own).toContainText('Bold Merlion');
-  await expect(own).toContainText('Your team');
+  await expect(own).toContainText('You');
 
   await page.evaluate(() => localStorage.setItem('ship-it-own-runs', '[777]'));
   await page.unrouteAll();
@@ -51,7 +51,7 @@ test('own team is highlighted, or pinned below when outside the top 20', async (
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'Leaderboard' }).click();
   const pinned = page.getByTestId('board-pinned');
-  await expect(pinned).toContainText('Your team today');
+  await expect(pinned).toContainText('Your run today');
   await expect(pinned).toContainText('23');
   await expect(pinned).toContainText('Late Otters');
   expect(calls.find((c) => c.name === 'run_rank')?.args).toEqual({ p_id: 777 });
@@ -76,7 +76,7 @@ test('tabs work with arrow keys; View all has an all-time list and a day filter'
   expect(calls.at(-1)).toEqual({ name: 'leaderboard_all', args: { p_date: null } });
 
   await page.getByLabel('Day').fill('2026-10-01');
-  await expect(page.getByText('No teams on this day.')).toBeVisible();
+  await expect(page.getByText('No players on this day.')).toBeVisible();
   await expect(page.getByText('Top 50 on 1 Oct 2026')).toBeVisible();
   expect(calls.at(-1)).toEqual({ name: 'leaderboard_all', args: { p_date: '2026-10-01' } });
 
@@ -87,10 +87,10 @@ test('tabs work with arrow keys; View all has an all-time list and a day filter'
   await expect(page.getByRole('tab', { name: 'Today' })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('empty state invites the first team', async ({ page }) => {
+test('empty state invites the first player', async ({ page }) => {
   await mockSupabase(page, { leaderboard_today: () => ({ body: [] }) });
   await openBoard(page);
-  await expect(page.getByText('No teams yet today. Be the first.')).toBeVisible();
+  await expect(page.getByText('No players yet today. Be the first.')).toBeVisible();
 });
 
 test('offline shows an error with retry, and retry recovers', async ({ page }) => {
@@ -117,7 +117,7 @@ test('a malformed response is treated as an error, not rendered', async ({ page 
 });
 
 test('works at 360px and 200% text: no sideways scroll, 48px tabs', async ({ page }) => {
-  const long = boardRow(3, 9, 'WWWWWWWWWWWWWWWWWWWW', 1200, { group_size: 4 });
+  const long = boardRow(3, 9, 'WWWWWWWWWWWWWWWWWWWW', 1200);
   await mockSupabase(page, { leaderboard_today: () => ({ body: [...todayRows, long] }) });
   await page.setViewportSize({ width: 360, height: 740 });
   await openBoard(page);

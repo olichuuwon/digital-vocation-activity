@@ -85,23 +85,11 @@ test('Finale: reveal, Live Ops, debrief', async ({ page }) => {
   await axe(page, 'Debrief');
 });
 
-test('Team: create, join, lobby, waiting screen', async ({ page }) => {
-  await page.goto('/?debug=1&fakePeers=2');
-  await page.getByRole('button', { name: 'Play as a team' }).click();
-  await axe(page, 'Play as a team');
-  await page.getByRole('button', { name: 'Join a team' }).click();
-  await axe(page, 'Join');
-  await page.goto('/?debug=1&fakePeers=2');
-  await page.getByRole('button', { name: 'Play as a team' }).click();
-  await page.getByRole('button', { name: 'Create a team' }).click();
-  await axe(page, 'Create');
-  await page.getByLabel('Your nickname').fill('Dev');
-  await page.getByRole('button', { name: 'Create team' }).click();
-  await expect(page.getByTestId('member')).toHaveCount(3);
-  await axe(page, 'Lobby');
-  await page.getByRole('button', { name: 'Start' }).click();
-  await page.getByRole('button', { name: 'Start the mission' }).click();
-  await page.getByRole('button', { name: 'Waiting', exact: true }).click();
-  await expect(page.getByTestId('waiting-screen')).toBeVisible();
-  await axe(page, 'Waiting stage 1');
+test('Nickname screen, including its error state', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await axe(page, 'Nickname');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await axe(page, 'Nickname error');
 });

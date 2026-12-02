@@ -180,11 +180,6 @@
   white-space: nowrap;
 }
 
-.solo {
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-
 /* "There's more!" callout above the debrief buttons (replays unlock bonus levels). */
 .more {
   margin: 0;

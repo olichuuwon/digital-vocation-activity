@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-// The Supabase client is loaded on demand (leaderboard, /host, group play) so the game's
+// The Supabase client is loaded on demand (leaderboard, /host, the debrief) so the game's
 // first load stays small. Without env vars the leaderboard shows "unavailable" and the
 // game still works.
 

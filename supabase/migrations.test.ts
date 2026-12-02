@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import blocklist from '../src/content/blocklist.json';
-import { allGeneratedNames, checkGroupName } from '../src/net/group/moderation';
+import { allGeneratedNames, checkNickname } from '../src/net/moderation';
 
 /**
  * Applies supabase/migrations/*.sql (in order) to an in-process Postgres (PGlite) set up like
@@ -14,7 +14,8 @@ import { allGeneratedNames, checkGroupName } from '../src/net/group/moderation';
  */
 const read = (f: string) => readFileSync(fileURLToPath(new URL(`./migrations/${f}`, import.meta.url)), 'utf8');
 /** Every migration, in order (as Supabase applies them). */
-const migration = ['0001_runs.sql', '0002_min_duration.sql', '0004_passphrase.sql', '0005_name_filter.sql', '0006_blocklist_refresh.sql'].map(read).join('\n');
+const TEAM_ERA = ['0001_runs.sql', '0002_min_duration.sql', '0004_passphrase.sql', '0005_name_filter.sql', '0006_blocklist_refresh.sql'];
+const migration = [...TEAM_ERA, '0007_solo_board.sql'].map(read).join('\n');
 
 const SUPABASE_LIKE_SETUP = `
   create role anon nologin;
@@ -54,7 +55,7 @@ async function asAnon<T>(fn: () => Promise<T>): Promise<T> {
 async function submit(a: SubmitArgs = {}) {
   const res = await db.query<{ r: { id: number; rank_today: number | null } }>(
     'select public.submit_run($1::uuid, $2, $3, $4, $5, $6) as r',
-    [a.token ?? token(), a.name ?? 'Swift Kingfisher', a.size ?? 3, a.mode ?? 'booth', a.families ?? 800, a.duration ?? 600],
+    [a.token ?? token(), a.name ?? 'Swift Kingfisher', a.size ?? 1, a.mode ?? 'booth', a.families ?? 800, a.duration ?? 600],
   );
   return res.rows[0]!.r;
 }
@@ -75,7 +76,7 @@ async function seed(rows: { name: string; families: number; duration?: number; f
   for (const r of rows) {
     await db.query(
       `insert into public.runs (group_token, group_name, group_size, mode, families, duration_sec, finished_at, hidden)
-       values ($1::uuid, $2, 3, 'booth', $3, $4, coalesce($5::timestamptz, now()), $6)`,
+       values ($1::uuid, $2, 1, 'booth', $3, $4, coalesce($5::timestamptz, now()), $6)`,
       [token(), r.name, r.families, r.duration ?? 600, r.finishedAt ?? null, r.hidden ?? false],
     );
   }
@@ -132,8 +133,8 @@ describe('submit_run', () => {
   it.each([
     ['families 1201', { families: 1201 }, 'invalid_families'],
     ['negative families', { families: -1 }, 'invalid_families'],
-    ['group size 5', { size: 5 }, 'invalid_group_size'],
-    ['group size 1', { size: 1 }, 'invalid_group_size'],
+    ['a team (size 2)', { size: 2 }, 'invalid_group_size'],
+    ['a team (size 4)', { size: 4 }, 'invalid_group_size'],
     ['under 3 min', { mode: 'booth', duration: 179 }, 'invalid_duration'],
     ['under 3 min (legacy full mode)', { mode: 'full', duration: 179 }, 'invalid_duration'],
     ['over 60 min', { duration: 3601 }, 'invalid_duration'],
@@ -151,8 +152,8 @@ describe('submit_run', () => {
   });
 
   it('accepts the exact bounds', async () => {
-    await anonSubmit({ families: 1200, size: 4, mode: 'booth', duration: 180, name: 'B'.repeat(20) });
-    await anonSubmit({ families: 0, size: 2, mode: 'full', duration: 3600 });
+    await anonSubmit({ families: 1200, mode: 'booth', duration: 180, name: 'B'.repeat(20) });
+    await anonSubmit({ families: 0, mode: 'full', duration: 3600 });
     expect(await today()).toHaveLength(2);
   });
 
@@ -342,10 +343,10 @@ describe('server-side name filter (0005)', () => {
       'Grass Hoppers', 'Peacock Power', 'Snorkeling Squad', 'Crisis Crew', 'Thorny Otter', 'Bass Boosters', 'Cockatoo Crew',
       'Scrapers', 'Kanbo', 'Scunthorpe', 'Bold Merlion', 'Class Act', 'Assist Squad', 'Kiwi', 'Durian',
     ];
-    for (const name of names) expect([name, await blocked(name)]).toEqual([name, checkGroupName(name) !== null]);
+    for (const name of names) expect([name, await blocked(name)]).toEqual([name, checkNickname(name) !== null]);
   });
 
-  it('accepts every generated team name', async () => {
+  it('accepts every suggested nickname', async () => {
     const names = allGeneratedNames();
     const { rows } = await db.query<{ n: string }>('select n from unnest($1::text[]) n where private.name_blocked(n)', [names]);
     expect(rows).toEqual([]);
@@ -362,6 +363,40 @@ describe('server-side name filter (0005)', () => {
   it('keeps the filter and its terms out of reach of the public key', async () => {
     const e = await errorOf(asAnon(() => db.query("select private.name_blocked('x')")));
     expect(e.message).toMatch(/permission denied/);
+  });
+});
+
+describe('solo board (0007)', () => {
+  it('clears the team board once, then never deletes solo runs when pasted again', async () => {
+    const fresh = await PGlite.create({ extensions: { pgcrypto } });
+    try {
+      await fresh.exec(SUPABASE_LIKE_SETUP);
+      await fresh.exec(TEAM_ERA.map(read).join('\n'));
+      await fresh.query(
+        `insert into public.runs (group_token, group_name, group_size, mode, families, duration_sec)
+         values ($1::uuid, 'Old Team', 3, 'booth', 900, 600)`,
+        [token()],
+      );
+      const count = async () => (await fresh.query<{ n: number }>('select count(*)::int as n from public.runs')).rows[0]!.n;
+      await fresh.exec(read('0007_solo_board.sql'));
+      expect(await count()).toBe(0);
+      await fresh.query("select public.submit_run($1::uuid, 'Solo Star', 1, 'booth', 800, 600)", [token()]);
+      await fresh.exec(read('0007_solo_board.sql'));
+      expect(await count()).toBe(1);
+    } finally {
+      await fresh.close();
+    }
+  }, 60_000);
+
+  it('refuses team-sized rows even from the table owner', async () => {
+    const e = await errorOf(
+      db.query(
+        `insert into public.runs (group_token, group_name, group_size, mode, families, duration_sec)
+         values ($1::uuid, 'Team', 2, 'booth', 1, 600)`,
+        [token()],
+      ),
+    );
+    expect(e.message).toMatch(/runs_group_size_range/);
   });
 });
 

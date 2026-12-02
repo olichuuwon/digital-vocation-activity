@@ -258,12 +258,6 @@ dialog.settings::backdrop {
   color: var(--on-primary);
 }
 
-.settings-note {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-
 /* Icons (src/components/Icon.tsx): one set, sized by prop, coloured by their text. Inline they
    keep a small gap to the label; in flex rows the container's gap does that instead. */
 .icon {

@@ -34,15 +34,17 @@ export const stagesFileSchema = z.object({
 
 const text = z.string().min(1);
 export const copySchema = z.object({
-  home: z.object({
-    title: text, tagline: text, playSolo: text, soloLocked: text, soloField: text, soloStart: text, playTeam: text, teamBody: text, createGroup: text, joinGroup: text,
-    leaderboard: text, resume: text, newRun: text, replayStage: text, back: text,
+  home: z.object({ title: text, tagline: text, play: text, leaderboard: text, resume: text, newRun: text, replayStage: text, back: text }),
+  /** Before a run: the leaderboard nickname (§3.5.5). The hint must warn against real names. */
+  nickname: z.object({
+    heading: text, label: text, hint: text.refine((s) => /real name/i.test(s), 'must warn against real names'),
+    suggest: text, start: text, back: text, empty: text, tooLong: text, digits: text, blocked: text,
   }),
   /** Free play after a finished run: replays unlock the bonus levels. */
   replay: z.object({ heading: text, intro: text, teaser: text, bonusOne: text, bonusMany: text }),
   settings: z.object({
     heading: text, theme: text, themeSystem: text, themeLight: text, themeDark: text,
-    sound: text, relaxed: text, quit: text, close: text, teamRelaxed: text,
+    sound: text, relaxed: text, quit: text, close: text,
   }),
   /** Lazy screens: loading state and a failed load (weak booth Wi-Fi, or a redeploy). */
   app: z.object({ loading: text, loadError: text, reload: text }),
@@ -58,12 +60,16 @@ export const copySchema = z.object({
     heading: text, tabsLabel: text, today: text, all: text, dateLabel: text, allTime: text,
     allTimeNote: text, dateNote: text, todayNote: text, loading: text, emptyToday: text,
     emptyDate: text, emptyAll: text, error: text, unavailable: text, retry: text, back: text,
-    rank: text, players: text, families: text, finished: text, you: text, pinned: text,
-    soloNote: text, count: text, testSubmit: text, testSubmitted: text, testFailed: text,
+    rank: text, families: text, finished: text, you: text, pinned: text,
+    count: text, testSubmit: text, testSubmitted: text, testFailed: text,
+  }),
+  /** Debrief: where this run landed on today's board. */
+  rank: z.object({
+    submitting: text, rank: text, onBoard: text, notRanked: text, notRankedQuick: text, notRankedName: text,
+    notRankedDebug: text, noName: text, retrying: text,
   }),
   host: z.object({
-    heading: text, scan: text, qrAlt: text, board: text, updated: text, playing: text,
-    playingSoon: text, facilitator: text, facilitatorNote: text, pinLabel: text, unlock: text,
+    heading: text, scan: text, qrAlt: text, board: text, updated: text, facilitator: text, facilitatorNote: text, pinLabel: text, unlock: text,
     lock: text, refresh: text, checking: text, wrongPin: text, locked: text, notConfigured: text,
     networkError: text, noneToday: text, hide: text, unhide: text, hiddenTag: text,
     hiddenDone: text, shownDone: text, stale: text,
@@ -71,8 +77,7 @@ export const copySchema = z.object({
   components: z.object({
     timeLeft: text, secondsLeft: text, timeUp: text, paused: text, starsLabel: text, continue: text,
     next: text, done: text, cardOf: text, gotIt: text, tutorialLabel: text, realityCheck: text, howItWorks: text,
-    handoffHeading: text, handoffSoloHeading: text, handoffBody: text, handoffSoloBody: text, handoffWaiting: text, handoffTakeOver: text,
-    ready: text, rulebook: text, newRule: text, rulesInPlay: text, close: text, hint: text,
+    rulebook: text, newRule: text, rulesInPlay: text, close: text, hint: text,
     answer: text, devHeading: text, extend: text, extendLabel: text, extended: text,
     toastSuccess: text, toastError: text, tutorialHint: text,
   }),

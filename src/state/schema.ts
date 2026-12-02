@@ -25,6 +25,8 @@ export const gameStateSchema = z.object({
   replays: count.optional(),
   replaying: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
   debug: z.boolean().optional(),
+  nickname: z.string().min(1).max(20).optional(),
+  token: z.uuid().optional(),
 });
 
 export const settingsSchema = z.object({

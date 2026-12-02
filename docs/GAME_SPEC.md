@@ -1,7 +1,7 @@
 # Let's Ship It: Game Design Spec
 
-> A ~16-minute mobile web game, played **solo or as a team of 2–4 on their own phones**. It shows students (ages 12–25, Singapore) how the four **C4X Digital** specialisations in the **Digital and Intelligence Service (DIS)** work and combine into one system: **Software Development, Cloud Engineering, Artificial Intelligence Engineering and Data Science**.
-> Designed for outreach booths and classrooms, where teams rotate between activities.
+> A ~16-minute mobile web game, played **solo on the player's own phone**. It shows students (ages 12–25, Singapore) how the four **C4X Digital** specialisations in the **Digital and Intelligence Service (DIS)** work and combine into one system: **Software Development, Cloud Engineering, Artificial Intelligence Engineering and Data Science**.
+> Designed for outreach booths and classrooms, where groups rotate between activities.
 >
 > This document describes how the game works and why. Implementation choices and their history are in `docs/DECISIONS.md`; a picture walkthrough is in `docs/GAME_FLOWS.md`.
 
@@ -18,16 +18,16 @@
 | Call to action | No hard sell. The end screen recaps **what they learned** in each specialisation and **why digital matters to DIS** (§8.3). |
 | Scenario | Flood relief: humanitarian, no combat. |
 | Length | **One run length, ≈ 16 min of play**, fitting a 20-minute rotation with joining and debrief (§2). |
-| Modes | **Solo** (not ranked) and **Team** of 2–4 that **take turns**: one player per stage, everyone else on a Waiting screen (§3.5.2). |
+| Mode | **Solo only**: one player, their own phone, ranked under a nickname (§3.5). Team play was dropped after playtests (Dec 2026). |
 | Replays | After a run, any stage can be replayed with its **bonus levels** (never ranked). |
-| Leaderboard | Teams only. Resets daily (SGT), with a "View all" history. Shows team name, size, families reached and the clock time finished (`HH:MM`). §3.6. |
+| Leaderboard | Every full run. Resets daily (SGT), with a "View all" history. Shows nickname, families reached and the clock time finished (`HH:MM`). §3.6. |
 | Career copy | DIS- and career-facing text is drafted, then approved by the project owner before release. |
 | Branding | No logos; the text "DIS" and "C4X Digital" only. |
 | Accessibility | WCAG 2.2 AA (§10). |
 | Connectivity | Online web app. Fails gracefully on a weak connection (§3.5.6). |
 | Devices | Current iOS Safari and Android Chrome, 360 px wide and up. |
-| Hosting | Static frontend on Vercel; Supabase free tier (Postgres + Realtime) for the leaderboard and team sync (§11.2). |
-| Big screen | Optional `/host` view: join QR, teams playing now, live leaderboard. |
+| Hosting | Static frontend on Vercel; Supabase free tier (Postgres) for the leaderboard (§11.2). |
+| Big screen | Optional `/host` view: a QR to the game and the live leaderboard. |
 | Prizes | None in-game. |
 
 ---
@@ -38,8 +38,8 @@
 2. **Show how it comes together.** Each stage's output is a real input to the next stage and to the finale. Players must *feel* that bad data leads to a worse AI and a worse outcome.
 3. **"Reality Check" moments.** After players struggle manually, reveal how professionals solve it: automation, pipelines, Kubernetes, testing, human-in-the-loop AI. This is the "aha" and the career hook.
 4. **No coding knowledge needed.** Problem solving, pattern spotting and logic only. Tricky but fair.
-5. **Own phone, no accounts, no install.** Scan a QR to play solo or to join a team. Progress is saved locally so a player can resume or rejoin.
-6. **Play together.** Teams of 2–4 play side by side and compete on the daily leaderboard. Teamwork mirrors how the four specialisations really work.
+5. **Own phone, no accounts, no install.** Scan a QR and play. Progress is saved locally so a player can resume.
+6. **Play side by side.** Friends play on their own phones at the same time and compete on the daily leaderboard. The finale shows how the four specialisations work together.
 
 ### Non-goals
 - No combat or weapons content.
@@ -50,9 +50,7 @@
 
 ## 2. Session structure & timing
 
-One length for everyone: **≈ 16 min of play** (core levels). It fits the 20-min rotation with about 2 min to join and 2 min of debrief and leaderboard. Two ways to play: **Solo** (one phone, plays everything, not ranked) and **Team** (2–4 phones, take turns, ranked; §3.5). Levels flagged `bonus` in content are not part of the first play-through: they unlock on **replays** (free play after the debrief, never ranked), and the game says so clearly ("There's more!").
-
-**Team timing:** the player's phone owns the level timer. Hand-off cards (where the turn passes) are short, about 10s, with a "Ready" tap from the next player's phone.
+One length for everyone: **≈ 16 min of play** (core levels). It fits the 20-min rotation with about 2 min to start and 2 min of debrief and leaderboard. Each player plays every stage on their own phone, and the run is ranked under their nickname (§3.5). Levels flagged `bonus` in content are not part of the first play-through: they unlock on **replays** (free play after the debrief, never ranked), and the game says so clearly ("There's more!").
 
 | Segment | Budget | Expected, first-timer (2026-10-17) | Content |
 |---|---|---|---|
@@ -63,7 +61,7 @@ One length for everyone: **≈ 16 min of play** (core levels). It fits the 20-mi
 | Stage 4: Cloud/SRE | 3 min | ~3 min (estimate after the 45 s storms) | §7 |
 | Finale: Mission Live | 2 min | ~2 min | §8 |
 | Debrief & roles | 1 min | ~1 min | §8.3 |
-| **Total** | **16 min** | **~15 min solo** (13–17); a team adds ~1–2 min for the lobby and hand-offs | |
+| **Total** | **16 min** | **~15 min** (13–17) | |
 
 Replays with bonus levels add roughly: Stage 1 +1 min, Stage 2 +1 min, Stage 3 +2 min. These are QA simulations and estimates; confirm in playtests (`docs/PLAYTEST_NOTES.md`).
 
@@ -72,7 +70,7 @@ Each stage follows the same rhythm, so players learn the pattern:
 ```
 Briefing card (≤25 words) → Tutorial (starts straight from the briefing, 20–30s) → Level 1 → Level 2
 → [Bonus level: replays only] → REALITY CHECK (≤40s; every card shown, no skipping) → Stage result (stars)
-→ Team: hand-off card to the next player · Solo: straight on to the next briefing
+→ straight on to the next briefing
 ```
 
 - **Key learning points can't be skipped.** The Reality Check shows every card; Next unlocks after a short read time (about 1 s, ×1.5 relaxed).
@@ -121,58 +119,44 @@ interface GameState {
 ### 3.4 Content as data
 All levels, records, images, puzzles and copy live in `/src/content/*.json` (or `.ts`), **not** hard-coded in components. Non-developers can then edit and translate them. Validate these files with a schema (zod) at build time.
 
-### 3.5 Groups & multiplayer
+### 3.5 Players, nicknames & the board
+Solo only. Team play (2–4 phones taking turns) was built and playtested, then dropped (Dec 2026): handing off between phones was too hard at a busy booth. Friends can still play side by side and compare ranks.
 
 #### 3.5.1 Entry flow
 ```
 Scan booth QR (or open link)
- └─ Home: [ Play solo ]  [ Play as a team ]  [ Leaderboard ]   (+ [ Replay a stage ] after a finished run)
-     ├─ Solo: play straight away. End card says "Solo runs aren't ranked. Team up to get on the board."
-     └─ Play as a team: [ Create a team ]  [ Join a team ]
-         ├─ Create: pick or generate a team name, then the LOBBY shows a big QR + 4-letter code (e.g. K7QM)
-         │      Teammates scan the QR on the leader's phone (or type the code), enter a nickname (device-only, never stored server-side)
-         │      Lobby shows members (max 4) and the **turn order** (reorder or shuffle). Leader taps START (needs ≥2)
-         └─ Join: scan the leader's QR or type the code, enter a nickname, wait in the lobby
+ └─ Home: [ Play ]  [ Leaderboard ]   (+ [ Resume run ] mid-run, [ Replay with bonus levels ] after a finished run)
+     └─ Play: NICKNAME screen ("Don't use your real name"), [ Suggest a name ], [ Start ] → prologue
 ```
-- Joining **closes at START**. A player who drops can **rejoin** from the same device (the session token is in localStorage).
-- A lobby expires after 15 min without starting. A run expires 60 min after start.
-- Optional `/host` view (a big screen at the venue): a QR to the game, teams currently playing (name, size, current stage), and the live leaderboard.
+- A run in progress resumes from the same device (localStorage). A new run offers the last nickname again.
+- Optional `/host` view (a big screen at the venue): a QR to the game and the live leaderboard.
 
-#### 3.5.2 How a team plays: take turns
-Simple on purpose. Teammates stand together, so the talking happens in person.
+#### 3.5.2 Free play
+After the debrief, the player can replay any one stage with its bonus levels (not ranked), then return to the results.
 
-- **The player:** each stage, one member plays on their own phone, exactly as in solo (Rulebook, Field guide, every button). They hold it where the others can see.
-- **Everyone else:** their phone shows a **Waiting screen**: who is playing which stage and level, the team's stars so far, when their own turn comes, and a nudge to "watch and talk it through together". Nobody is idle: they read along and call out answers.
-- **Rotation:** player 1 (the leader) plays the prologue and the finale; stages 1–4 rotate from player 2, so turns are as even as possible.
-- **Hand-off:** at the end of a stage, the next player's phone shows "You're up next!" with an **I'm ready** button. **Only that player can start their turn**: the finishing player's card just says "Waiting for {name}…". If the next player's phone isn't connected, the finishing phone can play their turn instead, so the game never gets stuck.
-- **Drops:** if the player's phone goes quiet for 20 s, the next connected member takes over from the start of that level.
-- **Free play:** once the team is on the board, every member can pick any stage to replay solo on their own phone, with the bonus levels (not ranked). A replay is just that one stage, then back to the results.
-
-#### 3.5.3 Team score & ranking
-- The team shares one score per stage (the player's result), then §3.2 for `groupFamilies`.
-- Rank: `groupFamilies` high to low, then shorter `durationSec` (stored, not displayed).
-- Submitted once, automatically, when the team reaches the debrief.
-- Debrief "Your C4X Digital match" is based on the team's stage results.
+#### 3.5.3 Score & ranking
+- One row per full run: §3.2 `families`.
+- Rank: `families` high to low, then shorter `durationSec` (stored, not displayed).
+- Submitted automatically when the run reaches the debrief, with a per-run token so a resend never adds a second row. Debug runs and replays are never ranked.
 
 #### 3.5.4 Data stored server-side (only this)
-`group_id, group_name, group_size, families, duration_sec, finished_at (timestamptz), board_date (SGT date), hidden (bool)`
-Nicknames, device info, IPs, emails and any personal data are **never stored**. The team name is the only player-entered text stored. (Column names say `group` for historical reasons.) Live lobby presence (nicknames) lives only in ephemeral realtime channels, never in tables.
+`id, nickname (column group_name), families, duration_sec, finished_at (timestamptz), board_date (SGT date), hidden (bool)`, plus two legacy columns that are always the same (`group_size` = 1, `mode` = 'booth').
+Device info, IPs, emails and any other personal data are **never stored**. The nickname is the only player-entered text stored; the nickname screen tells players not to use their real name.
 
 #### 3.5.5 Moderation
-- Generated-name picker by default (adjective + Singapore animal/place, e.g. "Swift Kingfisher", "Bold Merlion").
-- Custom names: max 20 chars, profanity filter (English plus common Singlish/Malay/Hokkien vulgarities, list in `src/content/blocklist.json`).
-- The facilitator can hide a name from `/host` (protected by a 12–64 character passphrase, checked server-side).
+- "Suggest a name" offers a generated nickname (adjective + Singapore animal/place, e.g. "Swift Kingfisher", "Bold Merlion").
+- Typed nicknames: max 20 chars, no digits, profanity filter (English plus common Singlish/Malay/Hokkien vulgarities, list in `src/content/blocklist.json`). The server repeats the check.
+- The facilitator can hide a nickname from `/host` (protected by a 12–64 character passphrase, checked server-side).
 
 #### 3.5.6 Weak connection
-- Gameplay runs locally. Only the lobby, team sync, hand-offs and score submission need the network.
-- If the connection drops: keep playing, show a small "reconnecting" pill, and queue the score submission with retry.
-- If a teammate disconnects for more than 30s at a hand-off: continue without them. They can rejoin at the current stage.
+- Gameplay runs locally. Only score submission and the leaderboard need the network.
+- If the connection drops: keep playing; the debrief queues the score and retries, and says so.
 
 ### 3.6 Leaderboard
 - **Today** tab (default): resets 00:00 SGT, shows the top 20.
 - **View all** tab: all-time top 50, plus a date filter.
-- Row: rank · team name · 👥 size · families reached · finished at `HH:MM` (SGT clock time).
-- The player's own team is highlighted, and pinned at the bottom if it's outside the top 20.
+- Row: rank · nickname · families reached · finished at `HH:MM` (SGT clock time).
+- The player's own runs are highlighted, and the latest is pinned at the bottom if it's outside the top 20.
 - Visible from the home screen, the debrief and `/host`.
 
 ---
@@ -339,18 +323,16 @@ A live dashboard runs. Incidents pop up; the player routes each to the right tea
 
 Use the specialisation names on the routing buttons: Data Science · AI Engineering · Software Development · Cloud Engineering.
 
-**Team mode:** the finale is played on the leader's phone, like solo; teammates watch and call out the right team.
-
 ### 8.3 Debrief
 - Big number: families reached / 1,200. Rank title. "New best" if applicable.
-- **Your C4X Digital match**: the four specialisations ranked by the run's normalised stage performance (a team shares one result):
+- **Your C4X Digital match**: the four specialisations ranked by the run's normalised stage performance:
   - **Data Science**: turns messy data into trustworthy insight.
   - **Artificial Intelligence Engineering**: builds and checks AI that can see, predict and decide.
   - **Software Development**: builds the apps and systems people rely on.
   - **Cloud Engineering**: keeps systems running at scale, automatically.
 - **What you learned** (one line per stage, based on what they actually did), e.g. *"You cleaned 20 records by hand and saw how one rule cleans millions."*
 - **Why digital matters to DIS**: 2–3 short cards on how data, AI, software and cloud work *together* to support defence and missions like disaster relief. Drafted, then **approved by the project owner** before release.
-- Team mode: a leaderboard rank reveal ("You're #3 today!") on every phone.
+- The nickname and a leaderboard rank reveal ("You're #3 today").
 - **"Replay with bonus levels"** (the main button) and **"New run"**: a "🔓 There's more!" callout, then a stage picker that shows how many bonus levels each stage adds. A replay plays that one stage, then returns to these results. Also on Home while the last run is finished.
 - End card designed to be **screenshot-friendly** (fits one screen, shows name-free score, rank, date).
 
@@ -383,12 +365,12 @@ Use the specialisation names on the routing buttons: Data Science · AI Engineer
 - **Stack:** Vite + React + TypeScript (strict), Zustand for state, CSS Modules or Tailwind, Framer Motion for UI motion, `<canvas>` or SVG for the grid and cluster sims. No backend by default.
 - **Web app:** online required. Cache static assets for fast reloads; full offline play isn't required.
 - **Performance:** initial JS ≤ 250 KB gzipped, playable within 3s on mid-range Android over 4G, 60fps in sims on a 2019-era phone.
-- **Privacy (PDPA-minded; many players are minors):** no cookies beyond functional localStorage, no third-party trackers, no PII stored server-side. The only network calls go to the leaderboard/realtime backend (§11.2).
+- **Privacy (PDPA-minded; many players are minors):** no cookies beyond functional localStorage, no third-party trackers, no PII stored server-side. The only network calls go to the leaderboard backend (§11.2).
 
 ### 11.2 Backend (free tier)
-- **Supabase**: a `runs` table (fields in §3.5.4) plus Realtime channels for lobbies, team sync and hand-offs.
-- Row Level Security: anonymous clients may **insert** one run per team token and **select** non-hidden rows only. Hide/unhide goes through a server-side function that checks the facilitator passphrase.
-- Basic anti-cheat: a server-side check rejects families > 1200 or implausibly short runs (< 3 min, migration `0002`). Rate-limit submissions. A rejected run tells the team why (too quick, name not allowed).
+- **Supabase**: a `runs` table (fields in §3.5.4). No Realtime.
+- Row Level Security: anonymous clients may **insert** one run per run token and **select** non-hidden rows only. Hide/unhide goes through a server-side function that checks the facilitator passphrase.
+- Basic anti-cheat: a server-side check rejects families > 1200 or implausibly short runs (< 3 min, migration `0002`). Rate-limit submissions. A rejected run tells the player why (too quick, nickname not allowed).
 - Daily board = `board_date = (now() at time zone 'Asia/Singapore')::date`.
 - Keys in env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`), with a committed `.env.example`. Never commit secrets.
 - The static frontend deploys to Vercel.
@@ -399,7 +381,6 @@ Use the specialisation names on the routing buttons: Data Science · AI Engineer
   - Content schema validation in CI.
 - **Debug:** `?debug=1` shows stage skip buttons, the seed and live scores. `?stage=3` jumps to a stage.
 - **Facilitator params:** `?relaxed=1`. Route `/host` for the big-screen view.
-- **Team testing:** a `?fakePeers=3` debug flag simulates teammates locally. Playwright runs a 3-browser-context team test.
 
 ### 11.1 Suggested folder structure
 ```
@@ -429,9 +410,10 @@ The game was built in playable milestones; all are complete.
 | M1 | Shared components (briefing, tutorial overlay, timer, stars, Reality Check, hand-off, rulebook) and the `/dev/components` gallery |
 | M2–M5 | Stages 1–4, each with its Reality Check, pure logic and tests (puzzle solver, cluster sim, IoU) |
 | M6 | Finale, debrief, replays |
-| M6.5 | Team play: create/join via QR + code, lobby, rotation, sync, team submission, moderation |
+| M6.5 | Team play: create/join via QR + code, lobby, rotation, sync, team submission, moderation (removed Dec 2026) |
 | M7 | Polish: haptics, sound, relaxed mode, accessibility pass (axe clean), performance (Lighthouse mobile ≥ 90) |
 | Oct 2026 | Simplified: one run length, Solo/Team with turn-taking, bonus levels on replays, an easier Stage 1 |
+| Dec 2026 | Solo only after playtests: team play removed; nickname screen; solo leaderboard (migration `0007` clears the team board once) |
 | Next | Playtests with 5+ teens; tune timings and difficulty (target median run 14–17 min) |
 
 ---
@@ -441,5 +423,4 @@ The game was built in playable milestones; all are complete.
 - Where did they hesitate for more than 5 seconds without acting? (Fix the UI or copy there.)
 - Can they explain in their own words what one of the four roles does?
 - Did anyone get stuck without a way forward? (Must be zero.)
-- Team mode: did the waiting players talk at least every ~20s? Did anyone tune out for a whole stage? (Must be zero.)
 - Record findings in `docs/PLAYTEST_NOTES.md`.

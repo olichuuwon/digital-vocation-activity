@@ -86,7 +86,6 @@ export const finaleCopySchema = z.object({
     whyHeading: words(6),
     /** 2–3 cards on why digital matters to DIS (§8.3). NEEDS OWNER APPROVAL. */
     why: z.array(z.object({ title: words(6), body: words(35) })).min(2).max(3),
-    soloNote: words(15),
     date: txt,
     playAgain: words(3),
     leaderboard: words(3),

@@ -9,7 +9,8 @@ describe('security headers (vercel.json)', () => {
   it('sets a CSP that only runs our own scripts and talks only to Supabase', () => {
     expect(directive('default-src')).toBe("default-src 'self'");
     expect(directive('script-src')).toBe("script-src 'self'");
-    expect(directive('connect-src')).toBe("connect-src 'self' https://*.supabase.co wss://*.supabase.co");
+    // No websockets: the game makes plain HTTPS calls only (no live team channels).
+    expect(directive('connect-src')).toBe("connect-src 'self' https://*.supabase.co");
     expect(directive('object-src')).toBe("object-src 'none'");
     expect(csp).not.toMatch(/unsafe-eval/);
   });
@@ -23,8 +24,8 @@ describe('security headers (vercel.json)', () => {
   });
 
   it('adds extra backend origins to connect-src only', () => {
-    const out = allowConnect(csp, ['https://e2e-test.supabase.co/rest', 'ws://localhost:4174', undefined, 'not a url']);
-    expect(out).toContain("connect-src 'self' https://*.supabase.co wss://*.supabase.co https://e2e-test.supabase.co ws://localhost:4174;");
+    const out = allowConnect(csp, ['https://e2e-test.supabase.co/rest', 'http://localhost:54321', undefined, 'not a url']);
+    expect(out).toContain("connect-src 'self' https://*.supabase.co https://e2e-test.supabase.co http://localhost:54321;");
     expect(out.split(';').length).toBe(csp.split(';').length);
     expect(allowConnect(csp, [])).toBe(csp);
   });

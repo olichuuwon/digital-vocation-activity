@@ -1,22 +1,22 @@
-// Captures the screenshots in docs/GAME_FLOWS.md: solo, replays with bonus levels, and teams
-// of 2, 3 and 4 phones. Uses real Supabase Realtime for teams; submit_run is intercepted, so
-// nothing reaches the real leaderboard.
+// Captures the screenshots in docs/GAME_FLOWS.md: a run with its nickname, replays with bonus
+// levels, and the leaderboard. submit_run is intercepted, so nothing reaches the real leaderboard.
 //
 // Usage (against a local build that has .env.local):
 //   Tab 1: VITE_ALLOW_DEBUG_SUBMIT=1 npm run build && npx vite preview --port 4173
 //   Tab 2: VITE_ALLOW_DEBUG_SUBMIT=1 LIVE_URL=http://localhost:4173 node e2e-live/capture-flows.mjs …
-// (Teams play with ?debug=1; without the flag the debrief shows the debug notice, not a rank.)
-//   LIVE_URL=http://localhost:4173 node e2e-live/capture-flows.mjs [solo|stage3|replay|board|2|3|4|drop ...]
+// (Runs play with ?debug=1; without the flag the debrief shows the debug notice, not a rank.)
+//   LIVE_URL=http://localhost:4173 node e2e-live/capture-flows.mjs [solo|stage3|replay|board ...]
 // Without LIVE_URL it runs against the deployed site.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(new URL('../package.json', import.meta.url));
 const { chromium, expect } = require('@playwright/test');
 
 const SITE = process.env.LIVE_URL ?? 'https://digital-vocation-activity.vercel.app';
-const OUT = new URL('../docs/flows/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../docs/flows/', import.meta.url)); // works on Windows too
 const RAW = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-it-flows-'));
 fs.mkdirSync(OUT, { recursive: true });
 const only = process.argv.slice(2);
@@ -128,11 +128,11 @@ async function solo() {
   await p.evaluate(() => localStorage.clear());
   await p.reload();
   const start = [{ file: await shot(p, 'solo-home'), label: '1. Home' }];
-  // A first-time phone: Solo asks for the phrase until it has played a team game.
-  await click(p, 'Play solo');
-  await p.getByLabel(/type play-solo/).fill('play-solo');
-  start.push({ file: await shot(p, 'solo-phrase'), label: '2. Solo before a team game: type play-solo' });
-  await click(p, 'Start solo');
+  // Play asks for a nickname first (never a real name).
+  await p.getByRole('button', { name: 'Play', exact: true }).click();
+  await p.getByLabel('Nickname').fill('Swift Kingfisher');
+  start.push({ file: await shot(p, 'solo-nickname'), label: '2. Pick a nickname (not your real name)' });
+  await p.getByRole('button', { name: 'Start', exact: true }).click();
   start.push({ file: await shot(p, 'solo-prologue'), label: '3. Prologue' });
   await click(p, 'Start the mission');
   start.push({ file: await shot(p, 's1-briefing'), label: '4. Stage 1 briefing (the hook)' });
@@ -292,146 +292,11 @@ async function board() {
   await p.context().close();
 }
 
-// ------------------------------------------------------------------------------------------
-// TEAMS: one player per stage, everyone else on the waiting screen
-// ------------------------------------------------------------------------------------------
-const NAMES = ['Ann', 'Ben', 'Cai', 'Dev'];
-const TEAM = { 2: 'Demo Kiwi', 3: 'Demo Mango', 4: 'Demo Lychee' };
-/** Who plays stage `s` (0–5) in an `n`-player team (src/net/group/rotation.ts). */
-const mainIndex = (s, n) => (s === 0 || s === 5 ? 0 : s % n);
-
-async function team(n) {
-  log(`team of ${n}`);
-  const ps = [];
-  for (let i = 0; i < n; i++) ps.push(await newPhone());
-  const [ann] = ps;
-  const lbl = (i, what) => `${NAMES[i]}: ${what}`;
-  const all = async (name, what) => Promise.all(ps.map(async (p, i) => ({ file: await shot(p, `t${n}-${name}-${i}`), label: lbl(i, what(i)) })));
-
-  await ann.goto(SITE + '/?debug=1');
-  await click(ann, 'Play as a team');
-  const intro = [{ file: await shot(ann, `t${n}-team`), label: 'Play as a team' }];
-  await click(ann, 'Create a team');
-  await ann.getByRole('button', { name: /Type our own name/ }).click();
-  await ann.getByLabel('Team name').fill(TEAM[n]);
-  await ann.getByLabel('Your nickname').fill('Ann');
-  intro.push({ file: await shot(ann, `t${n}-create`), label: 'Create a team' });
-  await click(ann, 'Create team');
-  await ann.getByTestId('group-code').waitFor({ timeout: 20_000 });
-  const code = (await ann.getByTestId('group-code').textContent()).trim();
-  for (let i = 1; i < n; i++) {
-    await ps[i].goto(`${SITE}/?debug=1&join=${code}`);
-    await ps[i].getByLabel('Your nickname').fill(NAMES[i]);
-    await click(ps[i], 'Join');
-    await ps[i].getByTestId('lobby-waiting').waitFor({ timeout: 20_000 });
-  }
-  await expect(ann.getByTestId('member')).toHaveCount(n, { timeout: 20_000 });
-  intro.push({ file: await shot(ann, `t${n}-lobby`), label: 'Lobby (leader): QR, code, turn order' });
-  intro.push({ file: await shot(ps[1], `t${n}-lobby-b`), label: 'Lobby (teammate)' });
-  await strip(`team${n}-lobby`, intro);
-
-  // If a phone is still connecting, the lobby asks for a second tap (no one dropped by accident).
-  for (let tries = 0; tries < 4 && !(await ann.getByTestId('prologue-heading').count()); tries++) {
-    await click(ann, 'Start');
-    await ann.getByTestId('prologue-heading').waitFor({ timeout: 6_000 }).catch(() => {});
-  }
-  await ann.getByTestId('prologue-heading').waitFor({ timeout: 20_000 });
-  await strip(`team${n}-prologue`, await all('prologue', (i) => (i === 0 ? 'plays the prologue' : 'waiting screen')));
-  await click(ann, 'Start the mission');
-
-  // Stage 1 played for real in a team of 3 (hand-off + "You're up next"); debug jumps elsewhere,
-  // always from the phone playing the current stage.
-  let cur = 1;
-  for (let stage = 1; stage <= 4; stage++) {
-    const m = mainIndex(stage, n);
-    const main = ps[m];
-    if (cur !== stage) await jump(ps[mainIndex(cur, n)], String(stage));
-    cur = stage;
-    await main.getByTestId('waiting-screen').waitFor({ state: 'detached', timeout: 20_000 });
-    await expect(ps[(m + 1) % n].getByTestId('waiting-screen')).toHaveAttribute('data-stage', String(stage), { timeout: 20_000 });
-    const go = { 1: 'Start sorting', 2: 'Start labelling', 3: 'Start building', 4: 'Launch the app' }[stage];
-    await click(main, go);
-    if (stage === 4) await click(main, 'Start'); // stages 1–3: the tutorial starts from the briefing
-    await gotIt(main);
-    await strip(`team${n}-stage${stage}`, await all(`s${stage}`, (i) => (i === m ? `plays Stage ${stage}` : 'watches + helps')));
-    if (stage === 1 && n === 3) {
-      await playCards(main);
-      for (let k = 0; k < 2; k++) {
-        await click(main, 'Start');
-        await playCards(main);
-      }
-      await finishStage1(main);
-      const next = ps[mainIndex(2, n)];
-      await next.getByTestId('up-next').waitFor({ timeout: 20_000 });
-      await strip(`team${n}-handoff`, [
-        { file: await shot(main, `t${n}-handoff-main`), label: lbl(m, 'hand-off card') },
-        { file: await shot(next, `t${n}-handoff-next`), label: lbl(mainIndex(2, n), "You're up next") },
-      ]);
-      await next.getByTestId('up-next').getByRole('button').click();
-      await next.waitForTimeout(1500);
-      cur = 2;
-    }
-  }
-
-  await jump(ps[mainIndex(cur, n)], 'F');
-  await ann.getByRole('heading', { name: 'Mission live' }).waitFor({ timeout: 20_000 });
-  await click(ann, 'Start shift');
-  await strip(`team${n}-finale`, await all('finale', (i) => (i === 0 ? 'Live Ops (leader)' : 'watches + calls out teams')));
-  await playLiveOps(ann);
-  // Teams here play with ?debug=1, so the deployed site shows the debug notice; a local build made
-  // with VITE_ALLOW_DEBUG_SUBMIT=1 shows the (intercepted) rank instead.
-  for (const p of ps) await expect(p.getByTestId('group-rank')).toContainText(RANKED ? '#2' : 'Test run', { timeout: 30_000 });
-  await strip(`team${n}-debrief`, await all('debrief', () => 'debrief + team rank'));
-
-  if (n === 3) {
-    // Free play on a teammate's own phone, with the bonus levels.
-    const ben = ps[1];
-    await ben.getByTestId('more-teaser').scrollIntoViewIfNeeded();
-    const fp = [{ file: await shot(ben, 't3-more'), label: "Ben: there's more" }];
-    await ben.getByTestId('replay-stage').click();
-    fp.push({ file: await shot(ben, 't3-picker'), label: 'Ben picks a stage' });
-    await click(ben, /Build the Logic/);
-    fp.push({ file: await shot(ben, 't3-solo'), label: 'Ben replays it solo' });
-    await strip('team3-freeplay', fp);
-  }
-  for (const p of ps) await p.context().close();
-}
-
-/** A team of 2 where the player's phone drops mid-stage: pause, then the other phone takes over. */
-async function drop() {
-  log('drop');
-  const ann = await newPhone();
-  const ben = await newPhone();
-  await ann.goto(SITE + '/?debug=1');
-  await click(ann, 'Play as a team');
-  await click(ann, 'Create a team');
-  await ann.getByLabel('Your nickname').fill('Ann');
-  await click(ann, 'Create team');
-  await ann.getByTestId('group-code').waitFor({ timeout: 20_000 });
-  const code = (await ann.getByTestId('group-code').textContent()).trim();
-  await ben.goto(`${SITE}/?debug=1&join=${code}`);
-  await ben.getByLabel('Your nickname').fill('Ben');
-  await click(ben, 'Join');
-  await expect(ann.getByTestId('member')).toHaveCount(2, { timeout: 20_000 });
-  await click(ann, 'Start');
-  await click(ann, 'Start the mission');
-  await ann.getByTestId('waiting-screen').waitFor({ timeout: 20_000 });
-  await ben.context().close();
-  await ann.getByTestId('paused').waitFor({ timeout: 30_000 });
-  const d = [{ file: await shot(ann, 'd-paused'), label: "Ben's phone drops: pause" }];
-  await ann.getByTestId('waiting-screen').waitFor({ state: 'detached', timeout: 40_000 });
-  d.push({ file: await shot(ann, 'd-takeover'), label: 'After 20 s Ann takes over' });
-  await strip('team2-drop', d);
-  await ann.context().close();
-}
-
 try {
   if (want('solo')) await solo();
   if (want('stage3')) await stage3();
   if (want('replay')) await replay();
   if (want('board')) await board();
-  for (const n of [2, 3, 4]) if (want(String(n))) await team(n);
-  if (want('drop')) await drop();
 } finally {
   await browser.close();
   fs.rmSync(RAW, { recursive: true, force: true });

@@ -1,6 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { BriefingCard } from '../../components/BriefingCard';
-import { HandOff } from '../../components/HandOff';
 import { HintBox } from '../../components/HintBox';
 import { RealityCheck } from '../../components/RealityCheck';
 import { NewRuleCard, RulebookButton } from '../../components/Rulebook';
@@ -23,7 +22,6 @@ type Demo =
   | { kind: 'briefing'; stage: number }
   | { kind: 'reality'; id: RealityCheckContent['id'] }
   | { kind: 'stars'; stars: StarCount }
-  | { kind: 'handoff'; group: boolean }
   | { kind: 'tutorial'; gesture: Gesture }
   | { kind: 'timer' }
   | { kind: 'rulebook' }
@@ -74,8 +72,6 @@ function Gallery({ onPick }: { onPick: (d: Demo) => void }) {
       {group('Results and flow', [
         item('Stars: 0', { kind: 'stars', stars: 0 }),
         item('Stars: 3', { kind: 'stars', stars: 3 }),
-        item('Hand-off (solo)', { kind: 'handoff', group: false }),
-        item('Hand-off (group)', { kind: 'handoff', group: true }),
       ])}
       {group('In-level helpers', [
         item('Timer (12s)', { kind: 'timer' }),
@@ -106,8 +102,6 @@ function DemoView({ demo, onBack }: { demo: Demo; onBack: () => void }) {
           onContinue={onBack}
         />
       );
-    case 'handoff':
-      return <HandOff demo stage={stageContent(2)!} nextName={demo.group ? 'Alex' : undefined} onReady={onBack} />;
     case 'tutorial':
       return (
         <DemoShell title="Tutorial overlay" onBack={onBack}>

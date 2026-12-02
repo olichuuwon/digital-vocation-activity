@@ -91,7 +91,6 @@ export function Leaderboard({ onBack, debug }: { onBack: () => void; debug: bool
         )}
         <p className={ui.muted}>{note}</p>
         <BoardView board={board} emptyText={emptyText} label={note} showDate={tab === 'all' && date === null} />
-        <p className={ui.muted}>{t.soloNote}</p>
       </section>
       <div className={ui.actions}>
         {debug && import.meta.env.DEV && <DebugSubmit onDone={board.reload} />}
@@ -112,9 +111,8 @@ function DebugSubmit({ onDone }: { onDone: () => void }) {
     setBusy(true);
     try {
       const r = await submitRun({
-        groupToken: newUuid(),
-        groupName: 'QA Test',
-        groupSize: 2,
+        token: newUuid(),
+        nickname: 'QA Test',
         families: Math.floor(Math.random() * 1201),
         durationSec: 480 + Math.floor(Math.random() * 600),
       });

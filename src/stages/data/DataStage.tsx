@@ -151,7 +151,6 @@ export function DataStage({ run, debug }: { run: GameState; debug: boolean }) {
 
   return (
     <HandOff
-      stage={stageContent(2)!}
       onReady={() => {
         // Stage done: a later replay starts fresh, not at this hand-off.
         useStage1Progress.getState().setEnd(run.startedAt, null);

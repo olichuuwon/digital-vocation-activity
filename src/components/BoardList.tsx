@@ -3,7 +3,6 @@ import { copy, fill } from '../content';
 import type { BoardRow } from '../net/leaderboard';
 import { formatBoardDate, formatSgtTime } from '../net/sgtTime';
 import s from './BoardList.module.css';
-import { Icon } from './Icon';
 
 const t = copy.leaderboard;
 const nf = new Intl.NumberFormat('en-SG');
@@ -17,15 +16,10 @@ function Row({ row, own, showDate }: { row: BoardRow; own: boolean; showDate: bo
       </span>
       <span className={s.body}>
         <span className={s.name}>
-          {row.groupName}
+          {row.nickname}
           {own && <span className={s.youTag}>{t.you}</span>}
         </span>
         <span className={s.meta}>
-          <span>
-            <Icon name="team" size={16} /> 
-            {row.groupSize}
-            <span className="visually-hidden"> {t.players}</span>
-          </span>
           <span>
             {nf.format(row.families)} {t.families}
           </span>
@@ -40,7 +34,7 @@ function Row({ row, own, showDate }: { row: BoardRow; own: boolean; showDate: bo
   );
 }
 
-/** Ranked group rows (§3.6): rank · name · size · families · HH:MM SGT. */
+/** Ranked rows (§3.6): rank · nickname · families · HH:MM SGT. */
 export function BoardList({
   rows,
   ownIds = [],

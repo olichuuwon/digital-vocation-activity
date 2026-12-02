@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'allow' });
 
 test('after the first visit, a later stage opens offline', async ({ page, context }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Play solo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   // Wait for the service worker to install and precache the build.
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

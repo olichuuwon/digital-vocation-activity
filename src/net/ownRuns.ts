@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { safeStorage } from '../state/storage';
 
-// Row ids of runs this device submitted, so the board can highlight "Your group" (§3.6).
+// Row ids of runs this device submitted, so the board can highlight them ("You", §3.6).
 // Only public row ids are kept: no names, no tokens.
 const KEY = 'ship-it-own-runs';
 const MAX = 10;

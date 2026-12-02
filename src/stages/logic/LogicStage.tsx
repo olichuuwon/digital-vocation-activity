@@ -117,7 +117,6 @@ export default function LogicStage({ run, debug }: { run: GameState; debug: bool
 
   return (
     <HandOff
-      stage={stageContent(4)!}
       onReady={() => {
         // Stage done: a later replay starts fresh, not at this hand-off.
         useStage3Progress.getState().setEnd(run.startedAt, null);

@@ -39,7 +39,7 @@ function precacheList(): Plugin {
 function previewHeaders(): Record<string, string> {
   const headers = siteHeaders(JSON.parse(readFileSync(resolve('vercel.json'), 'utf8')));
   const csp = headers['Content-Security-Policy'];
-  if (csp) headers['Content-Security-Policy'] = allowConnect(csp, [process.env.VITE_SUPABASE_URL, process.env.VITE_GROUP_RELAY_URL]);
+  if (csp) headers['Content-Security-Policy'] = allowConnect(csp, [process.env.VITE_SUPABASE_URL]);
   return headers;
 }
 

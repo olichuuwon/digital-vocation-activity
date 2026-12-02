@@ -1,21 +1,23 @@
 import { expect, test } from '@playwright/test';
+import { startRun } from './play';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => (localStorage.clear(), localStorage.setItem('ship-it-team-done', '1')));
+  await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
 
-test('home shows solo play and a primary action within reach', async ({ page }) => {
+test('home shows Play as a primary action within reach, and no team options', async ({ page }) => {
   await expect(page.getByRole('heading', { name: "Let's Ship It" })).toBeVisible();
-  const play = page.getByRole('button', { name: 'Play solo' });
+  await expect(page.getByRole('button', { name: /team/i })).toHaveCount(0);
+  const play = page.getByRole('button', { name: 'Play', exact: true });
   await expect(play).toBeVisible();
   const box = (await play.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(48);
 });
 
-test('a solo run starts Stage 1, resumes after reload, and later stages reach the finale', async ({ page }) => {
-  await page.getByRole('button', { name: 'Play solo' }).click();
+test('a run starts Stage 1, resumes after reload, and later stages reach the finale', async ({ page }) => {
+  await startRun(page);
   await expect(page.getByTestId('prologue-heading')).toContainText('Mission: flood relief');
   await page.getByRole('button', { name: 'Start the mission' }).click(); // → Stage 1 briefing
   await page.getByRole('button', { name: 'Start sorting' }).click();
@@ -65,37 +67,34 @@ test('at 200% text the strip and settings button stay on screen', async ({ page 
 });
 
 test('focus moves to the new heading after finishing a level', async ({ page }) => {
-  await page.getByRole('button', { name: 'Play solo' }).click();
+  await startRun(page);
   await page.getByRole('button', { name: 'Start the mission' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(page).toHaveTitle(/· Let's Ship It$/);
 });
 
-test('solo goes straight into the mission; replay only appears after a finished run', async ({ page }) => {
+test('a nickname comes first: filtered, warned off real names, and remembered', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Replay a stage' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Play solo' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Pick a nickname' })).toBeFocused();
+  await expect(page.getByText(/Don't use your real name/)).toBeVisible();
+  const field = page.getByLabel('Nickname');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Type a nickname.');
+  await field.fill('Sh1t Happens');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Letters only, please: no numbers.');
+  await field.fill('fk off');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Please pick a different nickname.');
+  await expect(page.getByRole('heading', { name: 'Pick a nickname' })).toBeVisible(); // still here
+  await page.getByRole('button', { name: 'Suggest a name' }).click();
+  await expect(field).not.toHaveValue('fk off');
+  await field.fill('  Bold   Merlion ');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByTestId('prologue-heading')).toBeVisible();
-});
-
-test('Play as a team offers Create and Join', async ({ page }) => {
-  await page.getByRole('button', { name: 'Play as a team' }).click();
-  await expect(page.getByRole('heading', { name: 'Play as a team' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Create a team' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Join a team' })).toBeVisible();
-  await page.getByRole('button', { name: 'Back' }).click();
-  await expect(page.getByRole('button', { name: 'Play solo' })).toBeVisible();
-});
-
-test('before a team game, Solo needs the typed phrase play-solo', async ({ page }) => {
-  await page.evaluate(() => localStorage.removeItem('ship-it-team-done'));
+  // A new run offers the last nickname again.
   await page.reload();
-  await page.getByRole('button', { name: 'Play solo' }).click();
-  const start = page.getByRole('button', { name: 'Start solo' });
-  await expect(start).toHaveAttribute('aria-disabled', 'true'); // not until the phrase is typed
-  await page.getByLabel(/type play-solo/).fill('play solo');
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Play solo' })).toBeVisible(); // wrong phrase: still here
-  await page.getByLabel(/type play-solo/).fill(' Play-Solo ');
-  await start.click();
-  await expect(page.getByTestId('prologue-heading')).toBeVisible();
+  await page.getByRole('button', { name: 'New run' }).click();
+  await expect(page.getByLabel('Nickname')).toHaveValue('Bold Merlion');
 });

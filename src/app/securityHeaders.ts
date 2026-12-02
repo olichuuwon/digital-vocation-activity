@@ -12,7 +12,7 @@ export function siteHeaders(vercel: { headers?: VercelHeaderRule[] }): Record<st
   return Object.fromEntries((rule?.headers ?? []).map((h) => [h.key, h.value]));
 }
 
-/** Adds origins to the CSP's connect-src (a local Supabase stand-in or the e2e relay). */
+/** Adds origins to the CSP's connect-src (a local or e2e Supabase stand-in). */
 export function allowConnect(csp: string, urls: (string | undefined)[]): string {
   const extra = urls.flatMap((u) => {
     if (!u) return [];

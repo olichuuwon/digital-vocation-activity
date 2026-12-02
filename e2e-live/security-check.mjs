@@ -5,6 +5,8 @@
 //      impossible duration: the name is checked first, so an applied migration answers
 //      invalid_group_name, a missing one invalid_duration. Both are refused before any insert
 //      or rate-limit count, so the leaderboard is never touched.
+//   3. Migration 0007 (solo board) is applied: a one-player run with a fine name but an impossible
+//      duration answers invalid_duration once 0007 is in (before it, invalid_group_size).
 // The Supabase URL and public key are read from the site's own JavaScript (they ship in it).
 // Usage: node e2e-live/security-check.mjs   (runs in CI via the "Live security check" workflow)
 import { randomUUID } from 'node:crypto';
@@ -45,25 +47,30 @@ async function supabaseConfig() {
 
 const sb = await supabaseConfig().catch(() => null);
 
-/** Sends a name the server should refuse, with an impossible duration so nothing can ever be stored. */
-async function probeName(name) {
+/** Sends a one-player run with an impossible duration (so nothing can ever be stored); returns the answer. */
+async function probe(name) {
   const res = await fetch(`${sb.url}/rest/v1/rpc/submit_run`, {
     method: 'POST',
     headers: { apikey: sb.key, authorization: `Bearer ${sb.key}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       p_group_token: randomUUID(),
       p_group_name: name,
-      p_group_size: 2,
+      p_group_size: 1,
       p_mode: 'booth',
       p_families: 0,
       p_duration_sec: 1,
     }),
   });
   // (A network failure throws here and fails the run with its own message.)
-  const text = await res.text();
+  return { status: res.status, text: await res.text() };
+}
+
+/** A name the server should refuse: invalid_group_name if the filter is in. */
+async function probeName(name) {
+  const { status, text } = await probe(name);
   if (text.includes('invalid_group_name')) return { ok: true };
   if (text.includes('invalid_duration')) return { ok: false };
-  return { ok: false, unexpected: `unexpected answer (HTTP ${res.status}): ${text.slice(0, 200)}` };
+  return { ok: false, unexpected: `unexpected answer (HTTP ${status}): ${text.slice(0, 200)}` };
 }
 
 const nameChecks = [
@@ -78,6 +85,16 @@ for (const c of nameChecks) {
   }
   const r = await probeName(c.name);
   record(c.check, r.ok, r.ok ? c.pass : (r.unexpected ?? `NOT applied: run supabase/migrations/${c.file} in the SQL Editor`));
+}
+
+if (sb) {
+  const { status, text } = await probe('Solo Probe');
+  const ok = text.includes('invalid_duration');
+  record(
+    'Migration 0007 (solo board)',
+    ok,
+    ok ? 'applied: one-player runs are accepted' : text.includes('invalid_group_size') ? 'NOT applied: run supabase/migrations/0007_solo_board.sql in the SQL Editor' : `unexpected answer (HTTP ${status}): ${text.slice(0, 200)}`,
+  );
 }
 
 const failed = rows.filter((r) => !r[1]).length;

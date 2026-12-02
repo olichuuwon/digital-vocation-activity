@@ -38,20 +38,19 @@ export function classifyError(err: { code?: string | null; message?: string | nu
 // Schemas
 // ---------------------------------------------------------------------------------------
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const groupSize = z.number().int().min(2).max(4);
 const families = z.number().int().min(0).max(1200);
 /**
- * The database still has a `mode` column (booth | full) from before Solo/Team (2026-10-17).
- * There is one run length now; it's sent as 'booth' (8-min minimum duration) and not read back.
+ * Legacy columns from the team version: `mode` (booth | full) and `group_size`. Every run is solo
+ * now (supabase/migrations/0007), so they're sent as 'booth' and 1 and never read back.
  */
 const DB_MODE = 'booth';
+const DB_SIZE = 1;
 
 const boardRowSchema = z
   .object({
     rank: z.number().int().positive(),
     id: z.number().int().positive(),
     group_name: z.string().min(1).max(40),
-    group_size: groupSize,
     families,
     finished_at: z.string().min(1),
     board_date: isoDate,
@@ -59,8 +58,7 @@ const boardRowSchema = z
   .transform((r) => ({
     rank: r.rank,
     id: r.id,
-    groupName: r.group_name,
-    groupSize: r.group_size,
+    nickname: r.group_name,
     families: r.families,
     finishedAt: r.finished_at,
     boardDate: r.board_date,
@@ -79,15 +77,13 @@ const hostRowSchema = z
   .object({
     id: z.number().int().positive(),
     group_name: z.string().min(1).max(40),
-    group_size: groupSize,
     families,
     finished_at: z.string().min(1),
     hidden: z.boolean(),
   })
   .transform((r) => ({
     id: r.id,
-    groupName: r.group_name,
-    groupSize: r.group_size,
+    nickname: r.group_name,
     families: r.families,
     finishedAt: r.finished_at,
     hidden: r.hidden,
@@ -97,14 +93,14 @@ export type HostRow = z.output<typeof hostRowSchema>;
 const hostListSchema = z.object({ status: hostStatus, rows: z.array(hostRowSchema) });
 const hideResultSchema = z.object({ status: hostStatus });
 
-/** What the client sends when a group finishes. No nicknames, no device data. */
+/** What the client sends when a run finishes: the nickname and score only, no device data. */
 export const runPayloadSchema = z.object({
-  groupToken: z.uuid(),
-  groupName: z
+  /** One per run: makes resending safe (submit_run returns the same row). */
+  token: z.uuid(),
+  nickname: z
     .string()
     .transform((s) => s.trim().replace(/\s+/g, ' '))
     .pipe(z.string().min(1).max(20)),
-  groupSize,
   families,
   durationSec: z.number().int().min(0).max(3600),
 });
@@ -150,9 +146,9 @@ export async function submitRun(payload: RunPayload): Promise<SubmitResult> {
   const v = p.data;
   return parseSubmitResult(
     await rpc('submit_run', {
-      p_group_token: v.groupToken,
-      p_group_name: v.groupName,
-      p_group_size: v.groupSize,
+      p_group_token: v.token,
+      p_group_name: v.nickname,
+      p_group_size: DB_SIZE,
       p_mode: DB_MODE,
       p_families: v.families,
       p_duration_sec: v.durationSec,

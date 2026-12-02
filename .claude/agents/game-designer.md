@@ -12,7 +12,7 @@ Always:
 - Make difficulty ramp: the first success within 10 seconds, the hardest moment near the end of the stage.
 - Keep the cross-stage dependency formulas in spec §3.2 intact unless the owner approves changes. Log any change in `docs/DECISIONS.md`.
 - Express level data as content files in `src/content/`, never inside components.
-- Team mode is simple turn-taking (spec §3.5.2): the player's phone plays exactly like solo and teammates watch the Waiting screen. Don't add support cards or split controls; make stages fun to watch and talk about instead.
+- The game is solo only: one player, one phone (team play was dropped after playtests, Dec 2026). Friends can still play side by side and compare ranks on the board.
 - For logic puzzles, write or update the solver test proving each puzzle is solvable within its block limit.
 
 Output: the proposed changes, the time estimate per level, and the reason each change makes it more fun or clearer.

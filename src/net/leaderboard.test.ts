@@ -26,8 +26,7 @@ describe('parseBoard', () => {
       {
         rank: 1,
         id: 42,
-        groupName: 'Swift Kingfisher',
-        groupSize: 3,
+        nickname: 'Swift Kingfisher',
         families: 1050,
         finishedAt: '2026-10-07T06:05:00.123456+00:00',
         boardDate: '2026-10-07',
@@ -39,7 +38,6 @@ describe('parseBoard', () => {
   it.each([
     ['not an array', { row }],
     ['families out of range', [{ ...row, families: 1201 }]],
-    ['group size 5', [{ ...row, group_size: 5 }]],
     ['missing field', [{ ...row, group_name: undefined }]],
     ['bad date', [{ ...row, board_date: '07/10/2026' }]],
     ['null', null],
@@ -70,7 +68,7 @@ describe('other responses', () => {
       status: 'ok',
       rows: [{ id: 1, group_name: 'A', group_size: 2, mode: 'full', families: 5, finished_at: row.finished_at, hidden: true }],
     });
-    expect(list.rows[0]).toMatchObject({ id: 1, groupName: 'A', hidden: true });
+    expect(list.rows[0]).toMatchObject({ id: 1, nickname: 'A', hidden: true });
     expect(parseHostList({ status: 'locked', rows: [] }).status).toBe('locked');
     expect(parseHideResult({ status: 'wrong_pin' })).toBe('wrong_pin');
     expect(() => parseHideResult({ status: 'maybe' })).toThrow(LeaderboardError);
@@ -101,27 +99,23 @@ describe('classifyError', () => {
 
 describe('runPayloadSchema', () => {
   const ok = {
-    groupToken: '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b',
-    groupName: '  Bold   Merlion ',
-    groupSize: 4,
+    token: '1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b',
+    nickname: '  Bold   Merlion ',
     families: 1200,
     durationSec: 1500,
   };
 
-  it('normalises the group name like the server does', () => {
-    expect(runPayloadSchema.parse(ok).groupName).toBe('Bold Merlion');
+  it('normalises the nickname like the server does', () => {
+    expect(runPayloadSchema.parse(ok).nickname).toBe('Bold Merlion');
   });
 
   it('rejects out-of-range values before they hit the network', () => {
     expect(runPayloadSchema.safeParse({ ...ok, families: 1201 }).success).toBe(false);
-    expect(runPayloadSchema.safeParse({ ...ok, groupSize: 1 }).success).toBe(false);
-    expect(runPayloadSchema.safeParse({ ...ok, groupName: 'x'.repeat(21) }).success).toBe(false);
-    expect(runPayloadSchema.safeParse({ ...ok, groupToken: 'nope' }).success).toBe(false);
+    expect(runPayloadSchema.safeParse({ ...ok, nickname: 'x'.repeat(21) }).success).toBe(false);
+    expect(runPayloadSchema.safeParse({ ...ok, token: 'nope' }).success).toBe(false);
   });
 
-  it('carries no nickname or device fields', () => {
-    expect(Object.keys(runPayloadSchema.shape).sort()).toEqual(
-      ['durationSec', 'families', 'groupName', 'groupSize', 'groupToken'].sort(),
-    );
+  it('carries the nickname and score only, no device fields', () => {
+    expect(Object.keys(runPayloadSchema.shape).sort()).toEqual(['durationSec', 'families', 'nickname', 'token'].sort());
   });
 });

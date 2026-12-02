@@ -9,9 +9,8 @@ import {
 } from './leaderboard';
 
 // Score submission queue (§3.5.6). Persisted in localStorage so a dropped connection or a
-// reload doesn't lose the group's run. Safe to resend: submit_run is idempotent per token.
-// Stored: the run payload (incl. group token) only. No nicknames. The team's submitting phone
-// creates its queue in src/net/group/submit.ts.
+// reload doesn't lose the run. Safe to resend: submit_run is idempotent per token.
+// Stored: the run payload (token, nickname, score) only. src/net/soloSubmit.ts creates the queue.
 
 export interface QueueItem {
   payload: RunPayload;
@@ -34,9 +33,9 @@ export function backoffMs(attempts: number): number {
   return Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** Math.max(0, attempts - 1));
 }
 
-/** Adds a run; a token already queued is left alone (one run per group). */
+/** Adds a run; a token already queued is left alone (one row per run). */
 export function enqueue(items: QueueItem[], payload: RunPayload, now: number): QueueItem[] {
-  if (items.some((i) => i.payload.groupToken === payload.groupToken)) return items;
+  if (items.some((i) => i.payload.token === payload.token)) return items;
   return [...items, { payload, attempts: 0, queuedAt: now, nextAttemptAt: now }];
 }
 
@@ -47,13 +46,13 @@ export function nextWakeAt(items: QueueItem[]): number | null {
 }
 
 export const markSuccess = (items: QueueItem[], token: string) =>
-  items.filter((i) => i.payload.groupToken !== token);
+  items.filter((i) => i.payload.token !== token);
 
 /** Retryable failures back off; permanent rejections are dropped. */
 export function markFailure(items: QueueItem[], token: string, kind: LeaderboardErrorKind, now: number): QueueItem[] {
   if (!isRetryable(kind)) return markSuccess(items, token);
   return items.map((i) => {
-    if (i.payload.groupToken !== token) return i;
+    if (i.payload.token !== token) return i;
     const attempts = i.attempts + 1;
     return { ...i, attempts, nextAttemptAt: now + backoffMs(attempts) };
   });
@@ -66,7 +65,7 @@ export const retryAllNow = (items: QueueItem[], now: number) => items.map((i) =>
 
 const storedSchema = z.array(
   z.object({
-    payload: runPayloadSchema.extend({ groupName: z.string().min(1).max(40) }),
+    payload: runPayloadSchema.extend({ nickname: z.string().min(1).max(40) }),
     attempts: z.number().int().min(0),
     queuedAt: z.number(),
     nextAttemptAt: z.number(),
@@ -130,7 +129,7 @@ export function createSubmitQueue(deps: QueueDeps) {
     }
     sending = true;
     emit();
-    const token = item.payload.groupToken;
+    const token = item.payload.token;
     try {
       const result = await deps.submit(item.payload);
       items = markSuccess(items, token);

@@ -15,9 +15,8 @@ import {
 } from './submitQueue';
 
 const payload = (n: number): RunPayload => ({
-  groupToken: `1b4e28ba-2fa1-4d3b-a3f5-${String(n).padStart(12, '0')}`,
-  groupName: `Group ${n}`,
-  groupSize: 3,
+  token: `1b4e28ba-2fa1-4d3b-a3f5-${String(n).padStart(12, '0')}`,
+  nickname: `Player ${n}`,
   families: 900,
   durationSec: 700,
 });
@@ -27,34 +26,34 @@ describe('queue logic (pure)', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 20].map(backoffMs)).toEqual([2000, 4000, 8000, 16000, 32000, 60000, 60000, 60000]);
   });
 
-  it('enqueues once per group token', () => {
+  it('enqueues once per run token', () => {
     let q: QueueItem[] = [];
     q = enqueue(q, payload(1), 100);
     q = enqueue(q, payload(1), 200);
     q = enqueue(q, payload(2), 300);
-    expect(q.map((i) => [i.payload.groupName, i.queuedAt])).toEqual([
-      ['Group 1', 100],
-      ['Group 2', 300],
+    expect(q.map((i) => [i.payload.nickname, i.queuedAt])).toEqual([
+      ['Player 1', 100],
+      ['Player 2', 300],
     ]);
   });
 
   it('retries retryable failures with backoff and drops rejected ones', () => {
     let q = enqueue(enqueue([], payload(1), 0), payload(2), 0);
-    q = markFailure(q, payload(1).groupToken, 'network', 1000);
+    q = markFailure(q, payload(1).token, 'network', 1000);
     expect(q[0]).toMatchObject({ attempts: 1, nextAttemptAt: 3000 });
-    q = markFailure(q, payload(1).groupToken, 'rate_limited', 3000);
+    q = markFailure(q, payload(1).token, 'rate_limited', 3000);
     expect(q[0]).toMatchObject({ attempts: 2, nextAttemptAt: 7000 });
-    expect(dueItems(q, 5000).map((i) => i.payload.groupName)).toEqual(['Group 2']);
+    expect(dueItems(q, 5000).map((i) => i.payload.nickname)).toEqual(['Player 2']);
     expect(nextWakeAt(q)).toBe(0);
-    q = markFailure(q, payload(2).groupToken, 'rejected', 5000);
+    q = markFailure(q, payload(2).token, 'rejected', 5000);
     expect(q).toHaveLength(1);
     expect(nextWakeAt(q)).toBe(7000);
-    expect(markSuccess(q, payload(1).groupToken)).toEqual([]);
+    expect(markSuccess(q, payload(1).token)).toEqual([]);
     expect(nextWakeAt([])).toBeNull();
   });
 
   it('retryAllNow and pruneExpired', () => {
-    let q = markFailure(enqueue([], payload(1), 0), payload(1).groupToken, 'network', 0);
+    let q = markFailure(enqueue([], payload(1), 0), payload(1).token, 'network', 0);
     expect(dueItems(q, 10)).toHaveLength(0);
     q = retryAllNow(q, 10);
     expect(dueItems(q, 10)).toHaveLength(1);

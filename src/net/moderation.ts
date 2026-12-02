@@ -1,11 +1,11 @@
-import { blocklist, groupNames } from '../../content/groupSchema';
+import { blocklist, generatedNames } from '../content/nameSchema';
 
-// Moderation for player-typed text (spec §3.5.5): custom group names and nicknames.
+// Moderation for the nickname a player types (spec §3.5.5): it goes on the public leaderboard.
 // Matching ignores case, accents, spacing/punctuation, repeated letters and basic leetspeak.
-// The facilitator can still hide a group name from /host (server-side PIN check).
+// The server repeats this check (supabase/migrations/0005); the facilitator can hide a name on /host.
 
-export const MAX_GROUP_NAME = 20;
-export const MAX_NICKNAME = 16;
+/** Same limit as the leaderboard column (supabase/migrations/0001). */
+export const MAX_NICKNAME = 20;
 
 const LEET: Record<string, string> = { '0': 'o', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', $: 's', '!': 'i', '+': 't' };
 
@@ -48,31 +48,28 @@ const BAD_CHARS = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\
 
 export type TextProblem = 'empty' | 'tooLong' | 'digits' | 'blocked';
 
-function check(raw: string, max: number): TextProblem | null {
+export function checkNickname(raw: string): TextProblem | null {
   const s = tidy(raw);
   if (!s) return 'empty';
-  if ([...s].length > max) return 'tooLong';
+  if ([...s].length > MAX_NICKNAME) return 'tooLong';
   // No numbers at all: digits are the easiest way round the
-  // filter ("4ss"), and real names don't need them.
+  // filter ("4ss"), and nicknames don't need them.
   if (/\p{Nd}/u.test(s)) return 'digits';
   if (BAD_CHARS.test(s) || isBlocked(s)) return 'blocked';
   return null;
 }
 
-export const checkGroupName = (raw: string) => check(raw, MAX_GROUP_NAME);
-export const checkNickname = (raw: string) => check(raw, MAX_NICKNAME);
-
-/** All generated names that fit the 20-character limit. */
+/** All generated nicknames that fit the limit. */
 export const allGeneratedNames = (): string[] =>
-  groupNames.adjectives.flatMap((a) => groupNames.nouns.map((n) => `${a} ${n}`)).filter((n) => n.length <= MAX_GROUP_NAME);
+  generatedNames.adjectives.flatMap((a) => generatedNames.nouns.map((n) => `${a} ${n}`)).filter((n) => n.length <= MAX_NICKNAME);
 
 /** `count` distinct generated names ("Swift Kingfisher"). `rand` is injectable for tests. */
 export function generateNames(count: number, rand: () => number = Math.random): string[] {
   const out = new Set<string>();
-  const { adjectives, nouns } = groupNames;
+  const { adjectives, nouns } = generatedNames;
   for (let guard = 0; out.size < count && guard < count * 50; guard++) {
     const name = `${adjectives[Math.floor(rand() * adjectives.length)]} ${nouns[Math.floor(rand() * nouns.length)]}`;
-    if (name.length <= MAX_GROUP_NAME) out.add(name);
+    if (name.length <= MAX_NICKNAME) out.add(name);
   }
   return [...out];
 }

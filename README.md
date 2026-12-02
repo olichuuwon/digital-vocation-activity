@@ -11,7 +11,7 @@ Let's Ship It is a short mobile web game about how the four **C4X Digital** spec
 | 🧩 | **Software Development** | program a supply truck with simple blocks |
 | ☁️ | **Cloud Engineering** | keep the relief app online when everyone uses it at once |
 
-Each stage feeds the next. Clean data makes a better AI, a better AI makes smarter trucks, and a reliable app gets help to more families. At the end you see how many families your team reached.
+Each stage feeds the next. Clean data makes a better AI, a better AI makes smarter trucks, and a reliable app gets help to more families. At the end you see how many families you reached.
 
 No coding knowledge needed. No account, no app to install, and no personal data collected.
 
@@ -22,7 +22,7 @@ No coding knowledge needed. No account, no app to install, and no personal data 
 ## How to play
 
 1. Open the link (or scan the QR code at the booth) on your phone. Hold it upright.
-2. Tap **Play solo** to start straight away, or **Play as a team** to play with 2–4 friends (see below). A run takes about 16 minutes.
+2. Tap **Play** and pick a nickname for the leaderboard (**don't use your real name**), or tap **Suggest a name**. A run takes about 16 minutes.
 3. Each stage follows the same pattern: a short briefing, a quick tutorial, two or three timed levels, then a **Reality Check** that shows how professionals do the same job, and finally your stars (0–3).
 4. **There's more!** After the debrief, tap **Replay with bonus levels** to replay any one stage with bonus levels you haven't seen, then come back to your results. Replays aren't ranked.
 
@@ -42,15 +42,9 @@ No coding knowledge needed. No account, no app to install, and no personal data 
 
 **🚚 Finale: Mission Live.** See how your data, AI, logic and uptime add up to families reached, then route live incidents to the right team. The debrief shows your C4X Digital match and what you learned, with a card that's easy to screenshot. Then replay any stage with its bonus levels.
 
-### Playing as a team
+### The leaderboard
 
-Teams of 2–4 each use their own phone. One person taps **Play as a team → Create a team** and picks a team name; the others scan the QR code on that screen (or tap **Join a team** and type the 4-letter code). Everyone adds a nickname, which stays on their own phone.
-
-**Take turns.** Each stage, one player plays on their own phone, exactly like solo. Everyone else sees a **Waiting screen** ("Ben is playing", the level, the team's stars and when their own turn comes), so crowd round, watch and call out answers together. When a stage ends, the next player's phone says **You're up next!** and they tap **I'm ready**.
-
-Player 1 in the lobby list is the team **Leader**: they start the mission and play the finale. Stages 1–4 rotate through everyone from player 2, so turns are as even as possible. Whoever created the team (the host) can reorder the list before starting.
-
-If the player's phone drops, the others wait 20 seconds, then the next player takes over. Reload the page and tap **Back to** your team name to rejoin. Team runs go on the daily **leaderboard**, which resets at midnight Singapore time. After the debrief, everyone can replay any stage solo on their own phone, with the bonus levels.
+Every full run goes on the daily **leaderboard** under your nickname. It resets at midnight Singapore time. Play side by side with friends and compare ranks. Replays don't count.
 
 ---
 
@@ -73,9 +67,9 @@ The game also supports:
 
 ## For facilitators
 
-- **Booth screen:** open `/host` on a laptop or TV (for example https://digital-vocation-activity.vercel.app/host). It shows a join QR code, the teams playing now and the live leaderboard. Hiding a team name needs the facilitator passphrase.
+- **Booth screen:** open `/host` on a laptop or TV (for example https://digital-vocation-activity.vercel.app/host). It shows a QR code to the game and the live leaderboard. Hiding a nickname needs the facilitator passphrase.
 - **Relaxed timers for a session:** add `?relaxed=1`. This lasts for one page load only, so a shared phone doesn't stay relaxed for the next player.
-- **Timing:** a run is designed for a 20-minute rotation, with about 2 minutes to join and 2 minutes to debrief.
+- **Timing:** a run is designed for a 20-minute rotation, with about 2 minutes to start and 2 minutes to debrief.
 
 ## Privacy
 
@@ -83,8 +77,8 @@ Many players are under 18, so the game collects as little as possible:
 
 - There are no accounts, cookies, ads or trackers.
 - Your progress and settings stay **on your phone** (browser storage).
-- Nicknames are **never** sent to a server.
-- The only thing stored online is a team's leaderboard entry: team name, team size, families reached, finishing time and date. Solo runs and replays are never uploaded.
+- The game asks for a **nickname, not your real name**, and filters rude ones.
+- The only thing stored online is your leaderboard entry: nickname, families reached, finishing time and date. Replays are never uploaded.
 
 ## Credits
 
@@ -95,12 +89,12 @@ Stage 2 pictures are simple drawings made for this game. Real AI teams train on 
 <details>
 <summary><strong>For developers</strong></summary>
 
-Vite + React + TypeScript, Zustand, Framer Motion, Supabase (leaderboard and team sync), Vitest and Playwright.
+Vite + React + TypeScript, Zustand, Framer Motion, Supabase (leaderboard), Vitest and Playwright.
 
 | Doc | What's in it |
 |---|---|
 | `docs/GAME_SPEC.md` | How the game works and why |
-| `docs/GAME_FLOWS.md` | Picture walkthrough of every flow (solo, replays, teams of 2–4, edge cases) and what each test checks |
+| `docs/GAME_FLOWS.md` | Picture walkthrough of every flow (a run, replays, the leaderboard, edge cases) and what each test checks |
 | `docs/DECISIONS.md` | Implementation decisions, content awaiting approval, open questions |
 | `docs/PLAYTEST_NOTES.md` | How to run a playtest and record it |
 | `e2e-live/README.md` | Live checks and screenshot capture against a real build |
@@ -124,9 +118,9 @@ Where things live:
 | `src/stages/` | One folder per stage (`data`, `ai`, `logic`, `cloud`, `finale`): the screen plus its pure logic |
 | `src/sim/` | Pure simulations: truck grid, cluster, image reveal, IoU |
 | `src/state/` | The run (`GameState`), saving, scoring formulas |
-| `src/net/group/` | Team play: lobby, turn rotation, sync, hand-off, drop takeover |
+| `src/net/` | Leaderboard client, score queue (`soloSubmit.ts`), nickname filter (`moderation.ts`) |
 | `src/net/leaderboard.ts` | The only server calls (Supabase RPCs) |
-| `src/app/` | App shell, Home, team screens (lobby, Waiting screen), `/host` |
-| `e2e/` | Playwright tests (local relay, mocked Supabase) |
+| `src/app/` | App shell, Home, nickname screen, leaderboard, `/host` |
+| `e2e/` | Playwright tests (mocked Supabase) |
 | `e2e-live/` | Checks and screenshot capture against a real build and Supabase |
 </details>

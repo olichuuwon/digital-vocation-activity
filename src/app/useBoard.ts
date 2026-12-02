@@ -9,7 +9,7 @@ export interface BoardState {
   status: 'loading' | 'ready' | 'error';
   errorKind: LeaderboardErrorKind | null;
   rows: BoardRow[];
-  /** The device's own group when it's on today's board but outside the rows shown. */
+  /** The device's latest run when it's on today's board but outside the rows shown. */
   pinned: BoardRow | null;
   ownIds: number[];
   updatedAt: number | null;

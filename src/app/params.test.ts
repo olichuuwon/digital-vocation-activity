@@ -2,7 +2,7 @@ import { gameUrl, isHostPath, parseParams } from './params';
 
 describe('parseParams', () => {
   it('returns defaults for an empty query', () => {
-    expect(parseParams('')).toEqual({ debug: false, stage: null, relaxed: false, fakePeers: 0, join: null });
+    expect(parseParams('')).toEqual({ debug: false, stage: null, relaxed: false });
   });
 
   it('ignores the retired ?mode= param', () => {
@@ -17,11 +17,8 @@ describe('parseParams', () => {
     expect(parseParams('?stage=').stage).toBeNull();
   });
 
-  it('reads debug, relaxed and clamps fakePeers to 0–3', () => {
-    const p = parseParams('?debug=1&relaxed=true&fakePeers=9');
-    expect(p.debug).toBe(true);
-    expect(p.relaxed).toBe(true);
-    expect(p.fakePeers).toBe(3);
+  it('reads debug and relaxed, and ignores the retired team params', () => {
+    expect(parseParams('?debug=1&relaxed=true&fakePeers=3&join=K7QM')).toEqual({ debug: true, stage: null, relaxed: true });
   });
 });
 
@@ -44,12 +41,5 @@ describe('gameUrl', () => {
   it('links to the game root', () => {
     expect(gameUrl('https://game.example', '/')).toBe('https://game.example/');
     expect(gameUrl('https://game.example', '/ship-it/')).toBe('https://game.example/ship-it/');
-  });
-
-  it('reads a group code from the lobby QR (?join=CODE)', () => {
-    expect(parseParams('?join=k7qm').join).toBe('K7QM');
-    expect(parseParams('?join=K7Q').join).toBeNull();
-    expect(parseParams('?join=K1QM').join).toBeNull(); // 1 is never used in codes
-    expect(parseParams('?join=<script>').join).toBeNull();
   });
 });

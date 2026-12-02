@@ -4,6 +4,7 @@ import { hasBonus, levelsFor, stageContent } from '../content';
 import { nextPosition } from './progress';
 import { gameStateSchema, settingsSchema } from './schema';
 import { safeStorage } from './storage';
+import { newUuid } from '../net/uuid';
 import type { Discipline, GameState, Scores, Settings, Stage, StarCount } from './types';
 
 export const STORAGE_KEY = 'ship-it';
@@ -55,11 +56,10 @@ interface Store {
   settings: Settings;
   /** ?relaxed=1 for this page load only, so a shared booth phone doesn't stay relaxed. */
   relaxedThisSession: boolean;
-  /** Group mode: a teammate has relaxed timers on, so the main phone's timers relax too. Not persisted. */
-  teamRelaxed: boolean;
   /** Settings sheet open: every level timer and sim clock pauses (WCAG 2.2.1). Not persisted. */
   settingsOpen: boolean;
-  startRun: () => void;
+  /** New run for this nickname (already checked by the name screen). */
+  startRun: (nickname?: string) => void;
   completeLevel: () => void;
   /** Save a stage's normalised scores and stars (persisted with the run). */
   recordStage: <D extends Discipline>(d: D, scores: Scores[D], stars: StarCount) => void;
@@ -82,9 +82,9 @@ export const useGame = create<Store>()(
       bestFamilies: 0,
       settings: DEFAULT_SETTINGS,
       relaxedThisSession: false,
-      teamRelaxed: false,
       settingsOpen: false,
-      startRun: () => set((s) => ({ run: { ...newRun(), bestFamilies: s.bestFamilies } })),
+      startRun: (nickname) =>
+        set((s) => ({ run: { ...newRun(), bestFamilies: s.bestFamilies, ...(nickname ? { nickname, token: newUuid() } : {}) } })),
       completeLevel: () =>
         set((s) => {
           if (!s.run) return s;
@@ -138,4 +138,4 @@ export const useGame = create<Store>()(
 );
 
 /** Effective relaxed-timer setting (§10): the player's choice or the facilitator's URL param. */
-export const useRelaxed = () => useGame((s) => s.settings.relaxed || s.relaxedThisSession || s.teamRelaxed);
+export const useRelaxed = () => useGame((s) => s.settings.relaxed || s.relaxedThisSession);

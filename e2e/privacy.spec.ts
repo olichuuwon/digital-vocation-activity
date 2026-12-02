@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startRun } from './play';
 import { boardRow, E2E_SUPABASE_URL, mockSupabase } from './supabaseMock';
 
 test.use({ serviceWorkers: 'block' });
@@ -16,9 +17,9 @@ test('the only external host requested is the Supabase URL', async ({ page, base
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Play solo' }).click();
+  await startRun(page);
   await page.getByRole('button', { name: 'Start the mission' }).click();
-  // Playing solo makes no backend calls at all.
+  // Playing makes no backend calls at all (only the debrief sends the score).
   expect(calls).toHaveLength(0);
 
   await page.goto('/');

@@ -193,7 +193,6 @@ export default function AiStage({ run, debug }: { run: GameState; debug: boolean
 
   return (
     <HandOff
-      stage={stageContent(3)!}
       onReady={() => {
         // Stage done: a later replay starts fresh, not at this hand-off.
         useStage2Progress.getState().setEnd(run.startedAt, null);

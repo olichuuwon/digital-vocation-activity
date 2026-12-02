@@ -27,6 +27,10 @@ export interface GameState {
   replaying?: Stage;
   /** Played with ?debug=1 on a phone: stage jumps make the score meaningless, so never ranked. */
   debug?: boolean;
+  /** The leaderboard nickname typed before the run (stays on this phone until the run is sent). */
+  nickname?: string;
+  /** This run's leaderboard token: resending it returns the same row (submit_run). */
+  token?: string;
 }
 
 export type Theme = 'system' | 'light' | 'dark';

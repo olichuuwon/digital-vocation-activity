@@ -1,4 +1,4 @@
-/** Random v4 UUID for group tokens. Falls back to getRandomValues outside secure contexts. */
+/** Random v4 UUID for run tokens. Falls back to getRandomValues outside secure contexts. */
 export function newUuid(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16));

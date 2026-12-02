@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { realityCheck, rulebook, stageContent } from '../content';
+import { realityCheck, rulebook } from '../content';
 import { useGame } from '../state/store';
 import { HandOff } from './HandOff';
 import { HintBox } from './HintBox';
@@ -126,12 +126,10 @@ describe('Rulebook', () => {
 });
 
 describe('HandOff', () => {
-  it('names the next player (shown for teams), and solo goes straight on', () => {
-    const stage = stageContent(3)!;
-    render(<HandOff demo stage={stage} nextName="Sam" onReady={() => {}} />);
-    expect(screen.getByText(/Sam, it's your turn: Software Development/)).toBeInTheDocument();
+  it('goes straight on to the next stage, once', () => {
     const onReady = vi.fn();
-    const { container } = render(<HandOff stage={stage} onReady={onReady} />);
+    const { container, rerender } = render(<HandOff onReady={onReady} />);
+    rerender(<HandOff onReady={onReady} />);
     expect(onReady).toHaveBeenCalledTimes(1);
     expect(container).toBeEmptyDOMElement();
   });

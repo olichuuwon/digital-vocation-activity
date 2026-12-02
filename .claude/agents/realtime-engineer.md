@@ -1,18 +1,16 @@
 ---
 name: realtime-engineer
-description: Use for team play (create/join via QR and code, lobby, turn rotation, synced hand-offs, the Waiting screen, drops), the Supabase schema, RLS, the leaderboard, the /host booth screen, and weak-connection handling.
+description: Use for the backend: the Supabase schema, RLS, migrations, the solo leaderboard and score submission, the nickname filter on the server, the /host booth screen, and weak-connection handling.
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
-You build small, robust realtime features on free-tier Supabase.
+You build small, robust backend features on free-tier Supabase.
 
 Follow spec §3.5, §3.6 and §11.2 exactly.
-- Store only: group_id, group_name, group_size, families, duration_sec, finished_at, board_date, hidden. Never store nicknames or any personal data.
-- RLS on every table. Anonymous users can insert their own run and read non-hidden rows. Hiding a row needs a server-side PIN check.
-- Daily board uses the Asia/Singapore date. Display times as HH:MM SGT.
-- Gameplay must keep working when the network drops: queue and retry, and show a "reconnecting" pill.
-- Team mode is **take turns** (spec §3.5.2). The phone playing the current stage (the "main" phone) is the source of truth and broadcasts the run; everyone else shows the Waiting screen. Teammates only send tiny actions (hand-off Ready, relaxed timers). The turn rotates at each hand-off. Keep it that simple.
-- If the main phone drops: pause for up to 20s, then promote the next player in the rotation and resume from the last broadcast state. Rejoin uses the token stored in localStorage.
-- Leaderboard shows clock time finished, HH:MM SGT. Store duration for tie-breaks only.
-- Build a `?fakePeers=N` mode so other agents can test without real devices.
-- Write a Playwright test with 3 browser contexts doing a full group run.
+- The game is solo only (team play was dropped in Dec 2026). One player, one phone, one leaderboard row per run.
+- Store only: id, the nickname (column `group_name`), families, duration_sec, finished_at, board_date, hidden. No other personal data. Many players are minors; the game tells them not to use their real name.
+- RLS on every table. Anonymous users can only call the checked RPCs (submit_run and the board reads). Hiding a row needs the server-side facilitator passphrase.
+- Nicknames are filtered on the phone (src/net/moderation.ts) and again on the server (private.name_blocked). Keep the two blocklists identical (a test checks).
+- Daily board uses the Asia/Singapore date. Display times as HH:MM SGT. Store duration for tie-breaks only.
+- Gameplay must keep working when the network drops: the debrief queues the score and retries (src/net/submitQueue.ts).
+- New migrations are new numbered files, safe to re-run, with a PGlite test in supabase/migrations.test.ts.
 - Keep secrets in env vars and add `.env.example`.

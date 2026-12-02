@@ -12,13 +12,10 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "validate-content": "vitest run src/content",
-    "live:groups": "mkdir -p test-results && node e2e-live/group-live.mjs 2 && node e2e-live/group-live.mjs 3 && node e2e-live/group-live.mjs 4",
-    "live:race": "node e2e-live/race.mjs",
     "live:security": "node e2e-live/security-check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "@noble/curves": "^2.4.0",
     "@supabase/supabase-js": "^2.117.3",
     "framer-motion": "^14.0.0",
     "lucide-react": "^1.66.0",
