@@ -5,6 +5,7 @@ import { BriefingCard } from '../../components/BriefingCard';
 import { HandOff } from '../../components/HandOff';
 import { HintBox } from '../../components/HintBox';
 import { RealityCheck } from '../../components/RealityCheck';
+import { LevelRoundTag, RoundTag } from '../../components/RoundTag';
 import { StarResult } from '../../components/StarResult';
 import { Timer } from '../../components/Timer';
 import { toast } from '../../components/toastStore';
@@ -150,6 +151,7 @@ function LevelIntro({ levelId, onStart }: { levelId: LogicLevelId; onStart: () =
       <h1 ref={headingRef} tabIndex={-1}>
         {name}
       </h1>
+      <LevelRoundTag stage={3} levelId={levelId} />
       <p className={ui.body}>{c.levelIntro[levelId]}</p>
       <div className={ui.actions}>
         <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={onStart}>
@@ -409,6 +411,7 @@ function PlayLevel({
       <h1 className="visually-hidden" ref={headingRef} tabIndex={-1}>
         {levelName(level.id)}
       </h1>
+      {isTutorial && <RoundTag round="practice" />}
       {level.seconds !== null && (
         <Timer
           seconds={level.seconds}

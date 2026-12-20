@@ -5,6 +5,7 @@ import { BriefingCard } from '../../components/BriefingCard';
 import { HandOff } from '../../components/HandOff';
 import { HintBox } from '../../components/HintBox';
 import { RealityCheck } from '../../components/RealityCheck';
+import { LevelRoundTag, RoundTag } from '../../components/RoundTag';
 import { NewRuleCard, RulebookButton, RuleStrip } from '../../components/Rulebook';
 import { StarResult } from '../../components/StarResult';
 import { Timer } from '../../components/Timer';
@@ -168,6 +169,7 @@ function LevelIntro({ level, onStart }: { level: CardLevel | { id: 'data-l3'; ne
       <h1 ref={headingRef} tabIndex={-1}>
         {name}
       </h1>
+      <LevelRoundTag stage={1} levelId={level.id} />
       <p className={ui.body}>{c.levelIntro[level.id]}</p>
       {level.newRules.map((r) => (
         <NewRuleCard key={r} ruleId={r} />
@@ -278,6 +280,7 @@ function CardPlay({ run, level, debug, onDone }: { run: GameState; level: CardLe
       <h1 className="visually-hidden" ref={headingRef} tabIndex={-1}>
         {stageContent(1)!.levels.find((l) => l.id === level.id)!.name}
       </h1>
+      {level.id === 'data-tutorial' && <RoundTag round="practice" />}
       <div className={s.topRow}>
         <span className={s.progress}>
           {state.index + 1} / {state.deck.length}

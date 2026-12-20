@@ -11,7 +11,7 @@
       "levels": [
         {
           "id": "data-tutorial",
-          "name": "Tutorial",
+          "name": "Practice",
           "bonus": false
         },
         {
@@ -42,7 +42,7 @@
       "levels": [
         {
           "id": "ai-tutorial",
-          "name": "Tutorial",
+          "name": "Practice",
           "bonus": false
         },
         {
@@ -78,7 +78,7 @@
       "levels": [
         {
           "id": "logic-tutorial",
-          "name": "Tutorial",
+          "name": "Practice",
           "bonus": false
         },
         {

@@ -26,9 +26,14 @@ test('Stage 1: perfect play earns 3 stars and hands off to Stage 2', async ({ pa
   await page.getByRole('button', { name: 'Start sorting' }).click();
   // The tutorial starts straight from the briefing, opening on a clean card.
   await expect(page.getByTestId('record-card')).toHaveAttribute('data-status', 'valid');
+  // Practice is marked as practice (Dec 2026 feedback).
+  await expect(page.getByTestId('round-tag')).toHaveAttribute('data-round', 'practice');
   await playCards(page);
   for (const level of ['Keep or Trash', 'Keep, Fix or Trash']) {
     await expect(page.getByRole('heading', { name: level, level: 1 })).toBeVisible();
+    // Scored levels say so before they start; the first one also says practice is over.
+    await expect(page.getByTestId('round-tag')).toHaveAttribute('data-round', 'scored');
+    await expect(page.getByText(/Practice done/)).toHaveCount(level === 'Keep or Trash' ? 1 : 0);
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await playCards(page);
   }

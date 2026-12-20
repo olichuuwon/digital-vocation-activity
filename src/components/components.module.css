@@ -417,3 +417,41 @@ dialog.sheet::backdrop {
 .rulebookBtn > :global(.icon) {
   margin-inline-end: 0;
 }
+
+/* --- Round tag: practice vs the real, scored levels vs watch-only (Dec 2026 feedback) --- */
+.roundTag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.round_practice {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 2px dashed var(--border);
+}
+
+.round_scored {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 2px solid var(--primary);
+}
+
+.round_watch {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+
+.forReal {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}

@@ -4,6 +4,7 @@ import { BriefingCard } from '../../components/BriefingCard';
 import { HandOff } from '../../components/HandOff';
 import { HintBox } from '../../components/HintBox';
 import { RealityCheck } from '../../components/RealityCheck';
+import { LevelRoundTag, RoundTag } from '../../components/RoundTag';
 import { StarResult } from '../../components/StarResult';
 import { Timer } from '../../components/Timer';
 import { toast } from '../../components/toastStore';
@@ -214,6 +215,7 @@ function LevelIntro({ levelId, onStart }: { levelId: LevelId; onStart: () => voi
       <h1 ref={headingRef} tabIndex={-1}>
         {name}
       </h1>
+      <LevelRoundTag stage={2} levelId={levelId} />
       <p className={ui.body}>{c.levelIntro[levelId]}</p>
       <div className={ui.actions}>
         <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={onStart}>
@@ -244,6 +246,7 @@ function LevelTop({
       <h1 className="visually-hidden" ref={headingRef} tabIndex={-1}>
         {levelName(levelId)}
       </h1>
+      {levelId === 'ai-tutorial' && <RoundTag round="practice" />}
       <div className={s.topRow}>
         <span className={s.progress}>
           {n} / {total}

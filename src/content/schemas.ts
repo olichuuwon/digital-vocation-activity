@@ -80,6 +80,7 @@ export const copySchema = z.object({
     rulebook: text, newRule: text, rulesInPlay: text, close: text, hint: text,
     answer: text, devHeading: text, extend: text, extendLabel: text, extended: text,
     toastSuccess: text, toastError: text, tutorialHint: text,
+    practiceTag: text, scoredTag: text, watchTag: text, forRealNote: text,
   }),
 });
 

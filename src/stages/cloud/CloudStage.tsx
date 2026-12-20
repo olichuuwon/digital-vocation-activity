@@ -4,6 +4,7 @@ import { useAnnouncer, useScreenHeading } from '../../app/screenFocus';
 import { BriefingCard } from '../../components/BriefingCard';
 import { HintBox } from '../../components/HintBox';
 import { RealityCheck } from '../../components/RealityCheck';
+import { RoundTag } from '../../components/RoundTag';
 import { StarResult } from '../../components/StarResult';
 import { Timer } from '../../components/Timer';
 import { toast, useToast } from '../../components/toastStore';
@@ -193,6 +194,7 @@ function LevelIntro({ levelId, onStart }: { levelId: LevelId; onStart: () => voi
       <h1 ref={headingRef} tabIndex={-1}>
         {name}
       </h1>
+      {levelId === 'cloud-replay' && <RoundTag round="watch" />}
       <p className={ui.body}>{c.levelIntro[levelId]}</p>
       <div className={ui.actions}>
         <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={onStart}>
@@ -812,6 +814,7 @@ function LiveReplay({
       <h1 className="visually-hidden" ref={headingRef} tabIndex={-1}>
         {levelName('cloud-replay')}
       </h1>
+      <RoundTag round="watch" />
       <div className={s.stats} data-testid="replay-stats" data-uptime={debug ? uptime.toFixed(3) : undefined}>
         <span>{fill(c.replay.uptime, { pct: pct(uptime) })}</span>
         <span>{fill(c.replay.pods, { n: state.pods.length })}</span>

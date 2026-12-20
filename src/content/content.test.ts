@@ -1,7 +1,7 @@
 import stagesJson from './stages.json';
 import copyJson from './copy.json';
 import { copySchema, stagesFileSchema } from './schemas';
-import { bonusCount, fill, hasBonus, levelsFor, stages } from './index';
+import { bonusCount, fill, hasBonus, levelsFor, roundOf, stages } from './index';
 import briefingsJson from './briefings.json';
 import rulebookJson from './rulebook.json';
 import realityChecksJson from './realityChecks.json';
@@ -68,6 +68,31 @@ describe('fill', () => {
           expect(known, `${check.id}: {${name}}`).toContain(name);
         }
       }
+    }
+  });
+});
+
+describe('roundOf (practice vs scored, Dec 2026 feedback)', () => {
+  it('marks each stage\'s first level as practice and the next one as the first scored level', () => {
+    for (const [stage, practiceId, firstId] of [
+      [1, 'data-tutorial', 'data-l1'],
+      [2, 'ai-tutorial', 'ai-l1'],
+      [3, 'logic-tutorial', 'logic-l1'],
+    ] as const) {
+      expect(roundOf(stage, practiceId)).toEqual({ practice: true, bonus: false, firstScored: false });
+      expect(roundOf(stage, firstId)).toEqual({ practice: false, bonus: false, firstScored: true });
+    }
+  });
+
+  it('never marks later or bonus levels as the first scored level', () => {
+    expect(roundOf(1, 'data-l2').firstScored).toBe(false);
+    expect(roundOf(1, 'data-l3')).toEqual({ practice: false, bonus: true, firstScored: false });
+    expect(roundOf(4, 'cloud-manual')).toEqual({ practice: false, bonus: false, firstScored: false });
+  });
+
+  it('names the practice levels "Practice"', () => {
+    for (const st of stages) {
+      for (const l of st.levels) if (l.id.endsWith('-tutorial')) expect(l.name).toBe('Practice');
     }
   });
 });

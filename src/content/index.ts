@@ -49,6 +49,21 @@ export function stageContent(stage: number): StageContent | undefined {
   return stages.find((s) => s.stage === stage);
 }
 
+/**
+ * What kind of round a level is (Dec 2026 MEP feedback: make practice and the real levels
+ * clearly different). `practice` = the untimed, unscored first level of a stage; `bonus` =
+ * replay-only; `firstScored` = the level straight after the practice round.
+ */
+export function roundOf(stage: number, levelId: string) {
+  const levels = stageContent(stage)?.levels ?? [];
+  const i = levels.findIndex((l) => l.id === levelId);
+  const level = levels[i];
+  const practice = levelId.endsWith('-tutorial');
+  const bonus = level?.bonus ?? false;
+  const firstScored = !practice && !bonus && (levels[i - 1]?.id.endsWith('-tutorial') ?? false);
+  return { practice, bonus, firstScored };
+}
+
 /** Fills `{name}` placeholders in copy strings. Unknown placeholders are left as-is. */
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));

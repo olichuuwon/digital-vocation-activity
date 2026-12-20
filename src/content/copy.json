@@ -131,7 +131,11 @@
     "toastError": "Wrong:",
     "tutorialHint": "Try it, or tap Got it.",
     "realityCheck": "Reality Check",
-    "howItWorks": "How it works"
+    "howItWorks": "How it works",
+    "practiceTag": "Practice: no timer, doesn't count",
+    "scoredTag": "For real: timed, and it counts",
+    "watchTag": "Just watch: your settings at work",
+    "forRealNote": "Practice done. From here, the clock runs and every answer counts."
   },
   "prologue": {
     "heading": "Mission: flood relief",
@@ -140,7 +144,7 @@
     "tips": [
       {
         "icon": "timer",
-        "text": "Each stage has short, timed levels. Beat the clock."
+        "text": "Practice rounds have no timer and don't count. Then beat the clock."
       },
       {
         "icon": "hint",
