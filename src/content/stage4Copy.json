@@ -29,6 +29,21 @@
     "stormOver": "Storm over. Uptime {pct}%.",
     "faultToast": "Server {n}'s hardware failed. Tap Restart to bring it back."
   },
+  "mood": {
+    "calm": "Calm",
+    "sweating": "Sweating",
+    "panicking": "Panicking!",
+    "crashed": "Crashed",
+    "rebooting": "Waking up",
+    "relieved": "Phew!"
+  },
+  "crashQuips": [
+    "{name} has left the chat.",
+    "{name} needs a little lie-down.",
+    "{name} rage-quit.",
+    "{name} saw the traffic and fainted.",
+    "{name} is out of office."
+  ],
   "configure": {
     "heading": "Set up Kubernetes",
     "loadBalancer": "Load balancer",

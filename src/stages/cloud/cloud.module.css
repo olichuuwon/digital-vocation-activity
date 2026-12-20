@@ -61,9 +61,15 @@
   background: var(--surface);
   padding: 8px 10px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 6px 10px;
   align-items: center;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.server[data-mood='panicking'] {
+  border-left-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
 
 .server[data-status='crashed'] {
@@ -72,17 +78,166 @@
   border-left-style: solid;
 }
 
-.serverName {
-  font-weight: 600;
+.serverInfo {
   display: flex;
-  gap: 6px;
-  align-items: baseline;
-  flex-wrap: wrap;
+  flex-direction: column;
+  min-width: 0;
 }
 
+.serverName {
+  font-weight: 600;
+}
+
+/* The mood word: the face is decorative, so this word always says how the server is doing. */
 .serverState {
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 0.9375rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.serverState[data-mood='sweating'] {
+  color: var(--logic-ink);
+}
+
+.serverState[data-mood='panicking'],
+.serverState[data-mood='crashed'] {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.serverState[data-mood='relieved'] {
+  color: var(--data-ink);
+}
+
+/* Load bar + "45% busy", or the crash quip: one fixed-height row, so cards never jump. */
+.serverLoad {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  min-height: 1.5em;
+}
+
+.serverLoad .bar {
+  flex: 1;
+}
+
+.busy {
+  min-width: 5.5em;
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quip {
+  flex: 1;
+  min-width: 0;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Server faces ("panicking servers"). Drawn in SVG; colours are a bonus on top of the face shapes and the mood word. */
+.face {
+  flex: none;
+  display: block;
+  color: var(--text);
+  overflow: visible;
+}
+
+.faceBody {
+  fill: color-mix(in srgb, var(--cloud) 22%, var(--surface));
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: fill 0.25s var(--ease);
+}
+
+.face[data-mood='sweating'] .faceBody {
+  fill: color-mix(in srgb, var(--logic) 35%, var(--surface));
+}
+
+.face[data-mood='panicking'] .faceBody {
+  fill: color-mix(in srgb, var(--danger) 30%, var(--surface));
+}
+
+.face[data-mood='crashed'] .faceBody,
+.face[data-mood='rebooting'] .faceBody {
+  fill: var(--surface-2);
+  stroke-dasharray: 4 3;
+}
+
+.face[data-mood='relieved'] .faceBody {
+  fill: color-mix(in srgb, var(--data) 30%, var(--surface));
+}
+
+.faceLed {
+  fill: var(--data);
+}
+
+.face[data-mood='panicking'] .faceLed,
+.face[data-mood='crashed'] .faceLed {
+  fill: var(--danger);
+}
+
+.face[data-mood='rebooting'] .faceLed {
+  fill: var(--logic);
+}
+
+.faceDrop {
+  fill: var(--cloud);
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.faceEyeWhite {
+  fill: var(--surface);
+}
+
+/* Shake while panicking, pop on relief: only with motion allowed, and never while paused. */
+@media (prefers-reduced-motion: no-preference) {
+  .face[data-mood='panicking'] {
+    animation: facePanic 0.35s linear infinite;
+  }
+
+  .face[data-mood='relieved'] {
+    animation: facePop 0.45s var(--ease) 1;
+  }
+
+  [data-still='true'] .face {
+    animation: none;
+  }
+}
+
+@keyframes facePanic {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-1.5px) rotate(-5deg);
+  }
+  75% {
+    transform: translateX(1.5px) rotate(5deg);
+  }
+}
+
+@keyframes facePop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
 }
 
 .bar {
@@ -290,6 +445,16 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.podHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pod[data-mood='panicking'] {
+  border-color: var(--danger);
 }
 
 .pod[data-status='starting'] {
