@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAnnouncer } from '../../app/screenFocus';
 import { fill } from '../../content';
 import type { BlockOp, Program } from '../../content/stage3Schema';
-import { REPEAT_MAX, REPEAT_MIN } from '../../content/stage3Schema';
+import { MOVE_OPS, REPEAT_MAX, REPEAT_MIN } from '../../content/stage3Schema';
 import { toast } from '../../components/toastStore';
 import { blockText, ICON } from './blocks';
 import { c } from './content';
@@ -60,7 +60,7 @@ function cursorLabel(program: Program, cur: Cursor): string {
 /**
  * Tap-to-add block editor (§6.3: tap-to-add and tap-to-remove required, one-handed at 360px).
  * - Tap a palette block: it's added at the "add here" spot (or after the selected block).
- * - Tap a program block: select it, then Move up / Move down / Remove / More or fewer times.
+ * - Tap a program block: select it, then Move earlier / Move later / Remove / More or fewer times.
  * - Tap an "Add blocks here" slot to add inside a Repeat or If.
  * Debug It (`swap`): tap a block, then a palette block to swap it in (limited swaps).
  * Guided help: `ghost` shows the suggested next step as a dashed "Tap to…" row in the program
@@ -242,6 +242,9 @@ export function ProgramEditor({
   const ghostAfter = (addr: BlockAddr) => !!ghost && ghost.kind !== 'add' && sameAddr(ghost.addr, addr);
 
   const rootEnd: Cursor = { list: [], index: program.length };
+  const isArrow = (op: BlockOp) => (MOVE_OPS as readonly BlockOp[]).includes(op);
+  const arrows = palette.filter(isArrow);
+  const others = palette.filter((op) => !isArrow(op));
   const cursorIsRootEnd = !selected && cursor.list.length === 0;
 
   return (
@@ -312,7 +315,6 @@ export function ProgramEditor({
                   {failedHere ? <Icon name="wrong" /> : active && <Icon name="start" size={14} filled />}
                   <Icon name={ICON[b.op]} />
                   {blockText(b)}
-                  {b.op === 'ifFlooded' && <span aria-hidden="true">:</span>}
                   {where && <span className="visually-hidden">, {where}</span>}
                   {failedHere && <span className="visually-hidden">, {c.a11y.stoppedHere}</span>}
                 </button>
@@ -396,21 +398,28 @@ export function ProgramEditor({
           {coach}
         </p>
       )}
+      {/* Arrow blocks sit in one row of four (icon over name), the rest below: a short dock at 360px. */}
       <div className={s.palette} role="group" aria-label={c.editor.palette} hidden={locked}>
-        {palette.map((op) => (
-          <button
-            key={op}
-            type="button"
-            className={s.paletteBtn}
-            data-op={op}
-            data-guide={guideOp === op || undefined}
-            aria-disabled={locked || (!swap && full) || (swap && !selected) || undefined}
-            onClick={() => add(op)}
-          >
-            <Icon name={ICON[op]} />
-            {c.blocks[op]}
-          </button>
-        ))}
+        {[arrows, others].map((ops, row) =>
+          ops.length ? (
+            <div key={row} className={row === 0 ? s.arrowRow : s.otherRow}>
+              {ops.map((op) => (
+                <button
+                  key={op}
+                  type="button"
+                  className={s.paletteBtn}
+                  data-op={op}
+                  data-guide={guideOp === op || undefined}
+                  aria-disabled={locked || (!swap && full) || (swap && !selected) || undefined}
+                  onClick={() => add(op)}
+                >
+                  <Icon name={ICON[op]} />
+                  {c.blocks[op]}
+                </button>
+              ))}
+            </div>
+          ) : null,
+        )}
       </div>
       {dock}
       </div>

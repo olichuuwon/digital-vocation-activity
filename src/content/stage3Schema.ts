@@ -14,28 +14,32 @@ import { z } from 'zod';
  *   'a' 'b' 'c'  flood groups: a road tile that MAY be flooded. Each run exactly one group listed in
  *        `floodGroups` floods (seeded), the others are dry road. "Flooding is random each run" (§6.3 L3).
  *
- * TRUCK: `forward` moves one tile in the facing direction. Off the map or onto '.' → crash;
- * onto a flooded tile → stuck. `left`/`right` turn 90° on the spot. `drop` on an undelivered house
+ * TRUCK: `goUp` / `goDown` / `goLeft` / `goRight` move one tile that way on the map (absolute arrows:
+ * no turning, owner Dec 2026) and the truck then faces the way it moved. Off the map or onto '.' →
+ * crash; onto a flooded tile → stuck (the truck still turns to face it). `drop` on an undelivered house
  * delivers (on a W/F/M house it's the wrong supply → fail); `drop` anywhere else → fail.
  * `askAi` on a W/F/M house asks the player's Stage 2 model what's needed and drops that: right with
  * probability modelAccuracy (seeded), otherwise a wrong drop that is SHOWN but doesn't stop the run
  * (§6.3 L5: "low modelAccuracy leads to some wrong drops"). Success = program ends with every house
- * delivered. `ifFlooded` checks the tile ahead (flooded '~' or the active group); off-map/grass is not
- * flooded.
+ * delivered. `ifFlooded` checks the tile ahead, the way the truck faces: the way it last moved, or
+ * `startDir` before its first move (flooded '~' or the active group); off-map/grass is not flooded.
  *
- * BLOCK COUNT: every block counts 1, containers included (Repeat ×3 { Move } = 2 blocks).
+ * BLOCK COUNT: every block counts 1, containers included (Repeat ×3 { Go right } = 2 blocks).
  */
 
 export const DIRS = ['N', 'E', 'S', 'W'] as const;
 export const dirSchema = z.enum(DIRS);
 export type Dir = z.infer<typeof dirSchema>;
 
-export const BLOCK_OPS = ['forward', 'left', 'right', 'drop', 'repeat', 'ifFlooded', 'askAi'] as const;
+/** The four arrow blocks, in palette order. */
+export const MOVE_OPS = ['goUp', 'goDown', 'goLeft', 'goRight'] as const;
+export type MoveOp = (typeof MOVE_OPS)[number];
+export const BLOCK_OPS = [...MOVE_OPS, 'drop', 'repeat', 'ifFlooded', 'askAi'] as const;
 export const blockOpSchema = z.enum(BLOCK_OPS);
 export type BlockOp = z.infer<typeof blockOpSchema>;
 
 export type Block =
-  | { op: 'forward' | 'left' | 'right' | 'drop' | 'askAi' }
+  | { op: MoveOp | 'drop' | 'askAi' }
   | { op: 'repeat'; n: number; body: Block[] }
   | { op: 'ifFlooded'; then: Block[]; else: Block[] };
 export type Program = Block[];
@@ -45,7 +49,7 @@ export const REPEAT_MAX = 9;
 
 export const blockSchema: z.ZodType<Block> = z.lazy(() =>
   z.union([
-    z.object({ op: z.enum(['forward', 'left', 'right', 'drop', 'askAi']) }),
+    z.object({ op: z.enum([...MOVE_OPS, 'drop', 'askAi']) }),
     z.object({ op: z.literal('repeat'), n: z.number().int().min(REPEAT_MIN).max(REPEAT_MAX), body: z.array(blockSchema) }),
     z.object({ op: z.literal('ifFlooded'), then: z.array(blockSchema), else: z.array(blockSchema) }),
   ]),
@@ -62,6 +66,7 @@ export const logicLevelSchema = z
     id: levelIdSchema,
     /** Rows, top (north) first. */
     grid: z.array(z.string().regex(TILE)).min(6).max(8),
+    /** Way the truck faces at the depot, before its first move (what If flooded checks there). */
     startDir: dirSchema,
     /** Base seconds before relaxed ×1.5; null = untimed. */
     seconds: z.number().int().positive().nullable(),
@@ -123,13 +128,14 @@ const perLevel = <T extends z.ZodTypeAny>(t: T) =>
 
 export const stage3CopySchema = z.object({
   levelIntro: perLevel(words(25)),
-  /** Shown after 1 failed run, per level, with the ghost next step. */
+  /** Text hint shown after 2 failed runs, per level. */
   levelHint: perLevel(words(20)),
   /** Plain-language block names (no code syntax on screen, §6). `{n}` = repeat count. */
   blocks: z.object({
-    forward: words(3),
-    left: words(3),
-    right: words(3),
+    goUp: words(3),
+    goDown: words(3),
+    goLeft: words(3),
+    goRight: words(3),
     drop: words(3),
     repeat: words(3),
     ifFlooded: words(6),
@@ -220,6 +226,14 @@ export const stage3CopySchema = z.object({
     inside: txt, atEnd: txt, slot: txt, stoppedHere: txt, running: txt, added: txt, addingInside: txt,
     removed: txt, moved: txt, repeatSet: txt, swapped: txt, step: txt, delivered: txt, stoppedAt: txt,
     row: txt, tile: txt, truckHere: txt, wrongSupply: txt, housesDone: txt, python: txt,
+  }),
+  /** Route preview: the dotted line on the map, and its text for screen readers. */
+  preview: z.object({
+    ok: txt,
+    ends: txt,
+    stops: txt,
+    atDepot: txt,
+    atTile: txt,
   }),
 });
 export type Stage3Copy = z.infer<typeof stage3CopySchema>;

@@ -2,8 +2,9 @@
 // The map/truck/block semantics are the contract in src/content/stage3Schema.ts; this file follows it.
 //
 // RUN SEMANTICS (summary of the contract, plus the choices this engine makes)
-//   forward  off the map or onto '.' → 'crash'; onto '~' or the active flood group → 'stuck'.
-//   left/right turn 90° on the spot.
+//   goUp/goDown/goLeft/goRight  one tile that way (absolute arrows); the truck turns to face it first.
+//            Off the map or onto '.' → 'crash'; onto '~' or the active flood group → 'stuck'.
+//            The facing is what ifFlooded checks ("ahead" = the way the truck last moved, or startDir).
 //   drop     on an undelivered 'H' → delivered; on an undelivered W/F/M → 'wrongSupply';
 //            anywhere else (road, depot, an already-served house) → 'noHouse'.
 //   askAi    on an undelivered W/F/M → the model's pick: right with probability modelAccuracy
@@ -33,13 +34,15 @@ export type Need = 'any' | 'W' | 'F' | 'M';
 export type Supply = 'W' | 'F' | 'M';
 export type RunReason = 'success' | 'crash' | 'stuck' | 'noHouse' | 'wrongSupply' | 'unfinished' | 'tooLong';
 export type FailReason = Exclude<RunReason, 'success' | 'unfinished'>;
-export type TraceEvent = 'move' | 'turn' | 'deliver' | 'aiWrongDrop' | 'check' | 'loop' | 'fail';
+export type TraceEvent = 'move' | 'deliver' | 'aiWrongDrop' | 'check' | 'loop' | 'fail';
 export type Field = 'body' | 'then' | 'else';
 
 export const DEFAULT_MAX_STEPS = 300;
 const SUPPLIES: readonly Supply[] = ['W', 'F', 'M'];
 const DX = [0, 1, 0, -1] as const; // N E S W
 const DY = [-1, 0, 1, 0] as const;
+/** Arrow block → direction index (into DIRS / DX / DY). */
+const MOVE_DIR: Partial<Record<BlockOp, number>> = { goUp: 0, goRight: 1, goDown: 2, goLeft: 3 };
 
 export interface Pos {
   x: number;
@@ -263,7 +266,11 @@ function execBlock(ctx: Ctx, b: Block, i: number, s: St, frame: PathFrame | null
     return false;
   };
   switch (b.op) {
-    case 'forward': {
+    case 'goUp':
+    case 'goDown':
+    case 'goLeft':
+    case 'goRight': {
+      s.d = MOVE_DIR[b.op] as number;
       const nx = s.x + DX[s.d as 0];
       const ny = s.y + DY[s.d as 0];
       if (nx < 0 || ny < 0 || nx >= m.size || ny >= m.size || (m.tiles[ny] as string[])[nx] === '.')
@@ -274,11 +281,6 @@ function execBlock(ctx: Ctx, b: Block, i: number, s: St, frame: PathFrame | null
       if (frame) record(ctx, s, frame, i, b.op, 'move');
       return true;
     }
-    case 'left':
-    case 'right':
-      s.d = (s.d + (b.op === 'left' ? 3 : 1)) & 3;
-      if (frame) record(ctx, s, frame, i, b.op, 'turn');
-      return true;
     case 'drop':
     case 'askAi': {
       const h = m.houseAt[s.y * m.size + s.x] as number;
@@ -364,6 +366,31 @@ export function runProgram(level: LogicLevel, program: Program, opts: RunOptions
   return res;
 }
 
+/**
+ * Route preview (the dotted line while building): where the truck would go if Run were pressed now,
+ * on the map as shown (`flood` = the revealed group, or null when none is shown yet) and with a
+ * perfect AI. `path` starts at the depot and adds the tile after every move; `fail` is the tile a
+ * failed move tried to enter, or where a failed drop happened. Pure; runs the same engine as Run.
+ */
+export interface RoutePreview {
+  path: Pos[];
+  end: TruckPos;
+  reason: RunReason;
+  fail: Pos | null;
+  delivered: number;
+  houses: number;
+}
+
+export function routePreview(level: LogicLevel, program: Program, flood: FloodGroup | null): RoutePreview {
+  const map = parseMap(level);
+  const r = runProgram(level, program, { flood, modelAccuracy: 1 });
+  const path: Pos[] = [{ x: map.depot.x, y: map.depot.y }];
+  for (const st of r.trace) if (st.event === 'move') path.push({ x: st.truck.x, y: st.truck.y });
+  const failStep = r.failAt !== undefined ? r.trace[r.failAt] : undefined;
+  const fail = failStep ? (failStep.target ?? { x: failStep.truck.x, y: failStep.truck.y }) : null;
+  return { path, end: r.truck, reason: r.reason, fail, delivered: r.delivered.length + r.aiWrongDrops, houses: map.houses.length };
+}
+
 /** True when the program succeeds (modelAccuracy 1) for every flood scenario of the level. */
 export function succeedsAll(level: LogicLevel, program: Program, maxSteps = DEFAULT_MAX_STEPS): boolean {
   const map = parseMap(level);
@@ -396,9 +423,8 @@ export function succeedsAll(level: LogicLevel, program: Program, maxSteps = DEFA
 //   • An If's then-branch is built on the scenarios whose tile ahead is flooded, the else-branch on
 //     the rest. An If that runs once where all scenarios agree is skipped (inlining the taken
 //     branch is strictly shorter).
-//   • Equivalence pruning that never removes every shortest program: no Left right after Right (or
-//     vice versa), no three equal turns in a row, no Repeat whose body is empty or turns only, no
-//     Repeat no shorter than its unrolled body (n·|body| ≤ 1+|body|), no If with both branches empty.
+//   • Equivalence pruning that never removes every shortest program: no Repeat whose body is empty,
+//     no Repeat no shorter than its unrolled body (n·|body| ≤ 1+|body|), no If with both branches empty.
 //   • Nesting depth ≤ 2: a top-level Repeat/If may hold a Repeat/If whose body is plain blocks.
 // Within those bounds the search is exhaustive, so `null` proves "no program ≤ maxBlocks" with the
 // palette given, and a result's length is the true minimum.
@@ -420,8 +446,7 @@ export interface SolveResult {
   nodes: number;
 }
 
-const SIMPLE: readonly BlockOp[] = ['forward', 'left', 'right', 'drop', 'askAi'];
-const isTurn = (op: BlockOp) => op === 'left' || op === 'right';
+const SIMPLE: readonly BlockOp[] = ['goUp', 'goDown', 'goLeft', 'goRight', 'drop', 'askAi'];
 
 interface Seq {
   blocks: Block[];
@@ -469,7 +494,7 @@ export function solve(level: LogicLevel, opts: SolveOptions = {}): SolveResult |
   const genSeqAll = (idx: readonly number[], states: St[], budget: number, depth: number, cb: (q: Seq) => void): void => {
     const rec = (blocks: Block[], cur: St[], cost: number): void => {
       cb({ blocks, out: cur, cost });
-      if (cost < budget) genBlock(idx, cur, budget - cost, depth, false, blocks, (b, out, c) => rec([...blocks, b], out, cost + c));
+      if (cost < budget) genBlock(idx, cur, budget - cost, depth, false, (b, out, c) => rec([...blocks, b], out, cost + c));
     };
     rec([], states, 0);
   };
@@ -498,7 +523,7 @@ export function solve(level: LogicLevel, opts: SolveOptions = {}): SolveResult |
         best.set(k, q);
         if (stop?.(q)) return [q];
         if (c < budget)
-          genBlock(idx, q.out, budget - c, depth, true, q.blocks, (b, out, bc) => {
+          genBlock(idx, q.out, budget - c, depth, true, (b, out, bc) => {
             const ok = key(out);
             if (best.has(ok) || (queued.get(ok) ?? Infinity) <= c + bc) return;
             if (h && c + bc + h(out) > budget) return;
@@ -509,23 +534,17 @@ export function solve(level: LogicLevel, opts: SolveOptions = {}): SolveResult |
     return [...best.values()];
   };
 
-  /** Every single block of cost ≤ budget after `before` in its list. once = this list runs once. */
+  /** Every single block of cost ≤ budget. once = this list runs once. */
   function genBlock(
     idx: readonly number[],
     states: St[],
     budget: number,
     depth: number,
     once: boolean,
-    before: readonly Block[],
     cb: (b: Block, out: St[], cost: number) => void,
   ): void {
     if (++nodes > maxNodes) throw new Error(`solve(${level.id}): search exceeded ${maxNodes} nodes`);
-    const last = before[before.length - 1]?.op;
-    const last2 = before[before.length - 2]?.op;
     for (const op of simple) {
-      if (op === 'left' && last === 'right') continue;
-      if (op === 'right' && last === 'left') continue;
-      if (isTurn(op) && last === op && last2 === op) continue;
       const b = { op } as Block;
       const out = runOn([b], idx, states);
       if (out) cb(b, out, 1);
@@ -533,7 +552,7 @@ export function solve(level: LogicLevel, opts: SolveOptions = {}): SolveResult |
     if (depth >= 2 || budget < 2) return;
     if (hasRepeat)
       genSeqAll(idx, states, budget - 1, depth + 1, (q) => {
-        if (q.blocks.length === 0 || q.blocks.every((x) => isTurn(x.op))) return;
+        if (q.blocks.length === 0) return;
         if (key(q.out) === key(states)) return; // first pass changes nothing: every pass is a no-op
         let cur: St[] | null = q.out;
         for (let n = REPEAT_MIN; n <= REPEAT_MAX; n++) {

@@ -3,10 +3,13 @@ import { toPython } from './python';
 
 describe('toPython', () => {
   it('maps plain blocks', () => {
-    expect(toPython([{ op: 'forward' }, { op: 'left' }, { op: 'right' }, { op: 'drop' }, { op: 'askAi' }])).toEqual([
-      'move_forward()',
-      'turn_left()',
-      'turn_right()',
+    expect(
+      toPython([{ op: 'goUp' }, { op: 'goDown' }, { op: 'goLeft' }, { op: 'goRight' }, { op: 'drop' }, { op: 'askAi' }]),
+    ).toEqual([
+      'move_up()',
+      'move_down()',
+      'move_left()',
+      'move_right()',
       'drop_supplies()',
       'drop(ai.what_does_this_house_need())',
     ]);
@@ -19,26 +22,26 @@ describe('toPython', () => {
   it('repeat and if/else with 4-space indents, nested', () => {
     expect(
       toPython([
-        { op: 'repeat', n: 3, body: [{ op: 'ifFlooded', then: [{ op: 'right' }], else: [{ op: 'forward' }] }] },
+        { op: 'repeat', n: 3, body: [{ op: 'ifFlooded', then: [{ op: 'goLeft' }], else: [{ op: 'goDown' }] }] },
         { op: 'drop' },
       ]),
     ).toEqual([
       'for _ in range(3):',
       '    if road_ahead_is_flooded():',
-      '        turn_right()',
+      '        move_left()',
       '    else:',
-      '        move_forward()',
+      '        move_down()',
       'drop_supplies()',
     ]);
   });
 
   it('omits an empty else, and an empty then/body is pass', () => {
     expect(toPython([{ op: 'ifFlooded', then: [], else: [] }])).toEqual(['if road_ahead_is_flooded():', '    pass']);
-    expect(toPython([{ op: 'ifFlooded', then: [], else: [{ op: 'left' }] }])).toEqual([
+    expect(toPython([{ op: 'ifFlooded', then: [], else: [{ op: 'goLeft' }] }])).toEqual([
       'if road_ahead_is_flooded():',
       '    pass',
       'else:',
-      '    turn_left()',
+      '    move_left()',
     ]);
     expect(toPython([{ op: 'repeat', n: 2, body: [] }], { indent: 2 })).toEqual(['for _ in range(2):', '  pass']);
   });

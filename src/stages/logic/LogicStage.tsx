@@ -12,7 +12,7 @@ import { toast } from '../../components/toastStore';
 import ui from '../../components/components.module.css';
 import { briefingFor, fill, hasBonus, levelsFor, realityCheck, stageContent } from '../../content';
 import type { LogicLevel, LogicLevelId, Program } from '../../content/stage3Schema';
-import { parseMap, robustness, runProgram, succeedsAll, type RunResult } from '../../sim/grid';
+import { parseMap, robustness, routePreview, runProgram, succeedsAll, type RoutePreview, type RunResult } from '../../sim/grid';
 import { toPython } from '../../sim/python';
 import { useGame, useRelaxed } from '../../state/store';
 import { RELAXED_FACTOR } from '../../state/timer';
@@ -209,6 +209,16 @@ type Assist = 'none' | 'hint' | 'answer';
 const truckText = (tr: { x: number; y: number; dir: 'N' | 'E' | 'S' | 'W' }) =>
   fill(c.map.truck, { row: tr.y + 1, col: tr.x + 1, dir: c.map.facing[tr.dir] });
 
+/** Screen-reader text for the route preview (the dotted line). */
+function previewText(p: RoutePreview, depot: { x: number; y: number }): string {
+  const at = (q: { x: number; y: number }) =>
+    q.x === depot.x && q.y === depot.y ? c.preview.atDepot : fill(c.preview.atTile, { row: q.y + 1, col: q.x + 1 });
+  if (p.reason === 'success') return fill(c.preview.ok, { where: at(p.end) });
+  if (p.reason === 'unfinished') return fill(c.preview.ends, { where: at(p.end), done: p.delivered, total: p.houses });
+  // Where the truck is when it goes wrong (a failed move's target can be off the map).
+  return fill(c.preview.stops, { where: at(p.end) });
+}
+
 function tileName(ch: string, flood: string | null): string {
   if (ch === '.') return c.map.grass;
   if (ch === '#') return c.map.road;
@@ -394,10 +404,18 @@ function PlayLevel({
   const failStep = failed && running.result.failAt !== undefined ? trace[running.result.failAt] : undefined;
   const isRunning = running !== null && !running.judged && (running.auto || done);
   const flood = running ? running.result.flood : null;
-  const mapLabel = `${fill(c.map.label, { size: map.size })}. ${truckText(truck)}. ${fill(c.a11y.housesDone, {
-    done: delivered.size,
-    total: map.houses.length,
-  })}`;
+  // Route preview: only while building (no run on screen, not solved). Uses the map as shown, so on
+  // Choose the Road no road is flooded yet and the If takes its dry branch.
+  const preview = useMemo(
+    () => (!running && !solved && program.length > 0 ? routePreview(level, program, null) : null),
+    [running, solved, program, level],
+  );
+  const mapLabel = [
+    `${fill(c.map.label, { size: map.size })}. ${truckText(truck)}. ${fill(c.a11y.housesDone, { done: delivered.size, total: map.houses.length })}`,
+    preview ? previewText(preview, map.depot) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   const describeTile = (ch: string, x: number, y: number) => {
     const key = `${x},${y}`;
     let name = tileName(ch, flood);
@@ -433,6 +451,7 @@ function PlayLevel({
           crashed={!!failStep}
           label={mapLabel}
           describedBy="map-rows"
+          preview={preview}
         />
       </div>
       <ol className="visually-hidden" id="map-rows">

@@ -146,7 +146,7 @@ export function RealityVisualView({ visual, vars = {} }: { visual: RealityVisual
       return (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 8, alignItems: 'center', width: '100%', fontSize: '0.8125rem' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {['Repeat ×3', 'Move forward', 'Drop supplies'].map((b) => (
+            {['Repeat ×3', 'Go right', 'Drop supplies'].map((b) => (
               <span key={b} style={{ background: 'var(--logic)', color: '#1a1200', borderRadius: 6, padding: '2px 6px', fontWeight: 700 }}>
                 {b}
               </span>
@@ -154,7 +154,7 @@ export function RealityVisualView({ visual, vars = {} }: { visual: RealityVisual
           </div>
           <Icon name="next" size={24} />
           <m.pre initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} style={{ margin: 0, fontSize: '0.75rem' }}>
-            {'for i in range(3):\n    move()\ndrop()'}
+            {'for _ in range(3):\n    move_right()\ndrop_supplies()'}
           </m.pre>
         </div>
       );

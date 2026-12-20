@@ -5,9 +5,10 @@ import type { IconName } from '../../components/Icon';
 
 /** Icons next to block names (decorative; the name is the label). */
 export const ICON: Record<BlockOp, IconName> = {
-  forward: 'up',
-  left: 'left',
-  right: 'right',
+  goUp: 'up',
+  goDown: 'down',
+  goLeft: 'back',
+  goRight: 'next',
   drop: 'box',
   repeat: 'repeat',
   ifFlooded: 'flood',

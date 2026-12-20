@@ -18,9 +18,9 @@ import {
   swapOp,
 } from './program';
 
-const F = { op: 'forward' } as const;
-const L = { op: 'left' } as const;
-const R = { op: 'right' } as const;
+const F = { op: 'goUp' } as const;
+const L = { op: 'goLeft' } as const;
+const R = { op: 'goRight' } as const;
 
 describe('program edits', () => {
   it('inserts at the root cursor and inside containers without mutating the original', () => {
@@ -48,7 +48,7 @@ describe('program edits', () => {
     const p: Program = [{ op: 'repeat', n: 3, body: [F] }, L];
     expect(setRepeat(p, { list: [], index: 0 }, 12)[0]).toEqual({ op: 'repeat', n: 9, body: [F] });
     expect(setRepeat(p, { list: [], index: 0 }, 0)[0]).toEqual({ op: 'repeat', n: 2, body: [F] });
-    expect(swapOp(p, { list: [], index: 1 }, 'right')[1]).toEqual(R);
+    expect(swapOp(p, { list: [], index: 1 }, 'goRight')[1]).toEqual(R);
     expect(swapOp(p, { list: [], index: 0 }, 'repeat')[0]).toBe(p[0]);
   });
 
@@ -57,15 +57,15 @@ describe('program edits', () => {
     const rows = flatten(p).map((r) => `${r.kind}:${r.depth}:${r.block?.op ?? r.field ?? ''}`);
     expect(rows).toEqual([
       'block:0:repeat',
-      'block:1:forward',
+      'block:1:goUp',
       'block:1:ifFlooded',
-      'block:2:left',
+      'block:2:goLeft',
       'end:2:',
       'label:1:else',
-      'block:2:right',
+      'block:2:goRight',
       'end:2:',
       'end:1:',
-      'block:0:forward',
+      'block:0:goUp',
     ]);
     expect(getBlock(p, { list: [0, 'body', 1, 'else'], index: 0 })).toEqual(R);
   });
@@ -82,9 +82,9 @@ describe('blocksChanged (Debug It swaps)', () => {
   it('counts differing blocks, and undoing a swap gives it back', () => {
     const p: Program = [F, { op: 'repeat', n: 2, body: [F] }, L];
     expect(blocksChanged(p, p)).toBe(0);
-    const one = swapOp(p, { list: [], index: 2 }, 'right');
+    const one = swapOp(p, { list: [], index: 2 }, 'goRight');
     expect(blocksChanged(p, one)).toBe(1);
-    expect(blocksChanged(p, swapOp(one, { list: [], index: 2 }, 'left'))).toBe(0);
+    expect(blocksChanged(p, swapOp(one, { list: [], index: 2 }, 'goLeft'))).toBe(0);
     expect(blocksChanged(p, setRepeat(p, { list: [], index: 1 }, 3))).toBe(1);
   });
 });
@@ -110,20 +110,20 @@ describe('nextStep (the guided hint)', () => {
     for (const l of levels) {
       if (l.prebuilt) expect(follow(l.prebuilt, l.solution), l.id).toEqual(l.solution);
       if (l.starter) expect(follow(l.starter, l.solution), l.id).toEqual(l.solution);
-      const wrong: Program = [{ op: 'left' }, { op: 'repeat', n: 9, body: [{ op: 'drop' }] }, { op: 'drop' }, { op: 'drop' }];
+      const wrong: Program = [{ op: 'goLeft' }, { op: 'repeat', n: 9, body: [{ op: 'drop' }] }, { op: 'drop' }, { op: 'drop' }];
       expect(follow(wrong, l.solution), l.id).toEqual(l.solution);
     }
   });
 
   it('suggests the right kind of step', () => {
-    const sol: Program = [{ op: 'forward' }, { op: 'repeat', n: 3, body: [{ op: 'left' }] }];
-    expect(nextStep([], sol)).toEqual({ kind: 'add', at: { list: [], index: 0 }, block: { op: 'forward' } });
-    expect(nextStep([{ op: 'right' }], sol)).toEqual({ kind: 'swap', addr: { list: [], index: 0 }, op: 'forward' });
-    expect(nextStep([{ op: 'forward' }, { op: 'repeat', n: 2, body: [] }], sol)).toEqual({ kind: 'count', addr: { list: [], index: 1 }, n: 3 });
-    expect(nextStep([{ op: 'forward' }, { op: 'repeat', n: 3, body: [] }], sol)).toEqual({
+    const sol: Program = [{ op: 'goUp' }, { op: 'repeat', n: 3, body: [{ op: 'goLeft' }] }];
+    expect(nextStep([], sol)).toEqual({ kind: 'add', at: { list: [], index: 0 }, block: { op: 'goUp' } });
+    expect(nextStep([{ op: 'goRight' }], sol)).toEqual({ kind: 'swap', addr: { list: [], index: 0 }, op: 'goUp' });
+    expect(nextStep([{ op: 'goUp' }, { op: 'repeat', n: 2, body: [] }], sol)).toEqual({ kind: 'count', addr: { list: [], index: 1 }, n: 3 });
+    expect(nextStep([{ op: 'goUp' }, { op: 'repeat', n: 3, body: [] }], sol)).toEqual({
       kind: 'add',
       at: { list: [1, 'body'], index: 0 },
-      block: { op: 'left' },
+      block: { op: 'goLeft' },
     });
     expect(nextStep([...sol, { op: 'drop' }], sol)).toEqual({ kind: 'remove', addr: { list: [], index: 2 } });
     expect(nextStep(sol, sol)).toBeNull();

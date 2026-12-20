@@ -11,6 +11,21 @@ import type { LevelOutcome } from './logic';
  */
 export type EndPhase = 'reality' | 'result' | 'handoff';
 
+/**
+ * Saved programs that still match today's blocks. Older saves may hold blocks that no longer exist
+ * (Move forward / Turn left / Turn right before the arrow blocks, Dec 2026): those programs are
+ * dropped, and the Reality Check falls back to another level's program or the solution. Pure.
+ */
+export function sanitizePrograms(raw: unknown): Record<string, Program> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
+  const out: Record<string, Program> = {};
+  for (const [id, prog] of Object.entries(raw)) {
+    const r = programSchema.safeParse(prog);
+    if (r.success) out[id] = r.data;
+  }
+  return out;
+}
+
 interface Stage3Progress {
   runId: number | null;
   outcomes: Record<string, LevelOutcome>;
@@ -45,7 +60,8 @@ export const useStage3Progress = create<Stage3Progress>()(
     {
       name: 'ship-it-stage3',
       storage: createJSONStorage(() => safeStorage),
-      // Saved data is untrusted: anything malformed starts the stage's tally fresh.
+      // Saved data is untrusted: malformed outcomes start the stage's tally fresh; programs that no
+      // longer parse (old block names) are dropped one by one, keeping the outcomes.
       merge: (persisted, current) => {
         const p = persisted as Partial<Stage3Progress> | null;
         const ok =
@@ -53,16 +69,13 @@ export const useStage3Progress = create<Stage3Progress>()(
           typeof p.runId === 'number' &&
           typeof p.outcomes === 'object' &&
           p.outcomes !== null &&
-          Object.values(p.outcomes).every((o) => o && typeof o.solved === 'boolean' && typeof o.blocks === 'number') &&
-          typeof p.programs === 'object' &&
-          p.programs !== null &&
-          Object.values(p.programs).every((prog) => programSchema.safeParse(prog).success);
+          Object.values(p.outcomes).every((o) => o && typeof o.solved === 'boolean' && typeof o.blocks === 'number');
         return ok
           ? {
               ...current,
               runId: p.runId!,
               outcomes: p.outcomes!,
-              programs: p.programs!,
+              programs: sanitizePrograms(p.programs),
               endPhase: (['reality', 'result', 'handoff'] as const).find((x) => x === p.endPhase) ?? null,
             }
           : current;
