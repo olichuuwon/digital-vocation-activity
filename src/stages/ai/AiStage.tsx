@@ -61,6 +61,8 @@ import { useRelaxed } from '../../state/store';
 import { RELAXED_FACTOR } from '../../state/timer';
 import type { HintLevel } from '../../state/hints';
 import { CoveredBoard } from './CoveredBoard';
+import { AiBubble } from './AiBubble';
+import { auditGuessLine, auditReactionLine, coveredLine } from './chat';
 import { FieldGuideButton } from './FieldGuide';
 import { stage2For, useStage2Progress, type AiOutcome, type EndPhase } from './progress';
 import s from './ai.module.css';
@@ -445,12 +447,17 @@ function CoveredPlay({ salt, debug, onDone }: { salt: number; debug: boolean; on
       setCs(next);
       const help = coveredHint(next);
       const announceHelp = help !== coveredHint(cs);
+      // The AI's quip rides along with the toast's announcement (no second live region).
+      const quip = coveredLine({ shown: coveredShown(next), total: coveredTotal(next), wrongGuesses: next.wrongGuesses }, index, c.chat);
       toast(
         c.covered.wrongTile,
         'error',
-        announceHelp
-          ? spokenNext('', help, fill(c.hint, { clue: clueFor(next.label) }), fill(c.answer, { label: labelName(next.label) }))
-          : '',
+        spokenNext(
+          `${c.chat.speaker} ${quip}`,
+          announceHelp ? help : 'none',
+          fill(c.hint, { clue: clueFor(next.label) }),
+          fill(c.answer, { label: labelName(next.label) }),
+        ),
       );
       return;
     }
@@ -491,6 +498,7 @@ function CoveredPlay({ salt, debug, onDone }: { salt: number; debug: boolean; on
         order={orders[index] ?? []}
         shown={shown}
       />
+      <AiBubble line={coveredLine({ shown, total, wrongGuesses: cs.wrongGuesses }, index, c.chat)} />
       <p className={s.credit}>{c.covered.instruction}</p>
       <div className={s.revealRow} data-testid="covered-label" data-label={debug ? img.label : undefined}>
         <span className={ui.muted}>
@@ -645,11 +653,14 @@ function AuditPlay({ salt, debug, onDone }: { salt: number; debug: boolean; onDo
         : '';
     const vars = { label: labelName(img.label), predicted: labelName(item.predicted) };
     const msg = { caught: c.audit.caught, missed: fill(c.audit.missed, vars), falseFlag: c.audit.falseFlag, trusted: c.audit.trusted }[r.kind];
-    toast(msg, r.correct ? 'success' : 'error', spoken);
+    // The AI's comeback is spoken with the toast (one polite announcement, no second live region).
+    const comeback = `${c.chat.speaker} ${auditReactionLine(r.kind, next.results.length - 1, c.chat)}`;
+    toast(msg, r.correct ? 'success' : 'error', [comeback, spoken].filter(Boolean).join(' '));
     if (next.done) end(next);
   };
 
   if (!item || !img) return null;
+  const last = state.results[state.results.length - 1];
   return (
     <section className={s.level}>
       <LevelTop levelId="ai-l4" n={state.index + 1} total={state.items.length} streak={state.streak} onGuide={setGuideOpen} />
@@ -670,10 +681,17 @@ function AuditPlay({ salt, debug, onDone }: { salt: number; debug: boolean; onDo
       >
         <SceneArt image={img} title={altFor(img, state.index + 1, state.items.length)} />
       </div>
-      <p className={s.prediction} data-testid="prediction">
-        <span>{fill(c.audit.says, { label: labelName(item.predicted) })}</span>
-        <span className={s.conf}>{fill(c.audit.confidence, { pct: pct(item.confidence) })}</span>
-      </p>
+      {/* The model says its guess out loud. The line comes from the prediction and its
+          confidence only, never from whether it's right (src/stages/ai/chat.ts). */}
+      <AiBubble
+        line={auditGuessLine(item, c.chat, cfg)}
+        lead={last ? auditReactionLine(last.kind, state.results.length - 1, c.chat) : undefined}
+      >
+        <p className={s.prediction} data-testid="prediction">
+          <span>{fill(c.audit.says, { label: labelName(item.predicted) })}</span>
+          <span className={s.conf}>{fill(c.audit.confidence, { pct: pct(item.confidence) })}</span>
+        </p>
+      </AiBubble>
       <p className={ui.muted} style={{ margin: 0 }}>
         {c.audit.instruction}
       </p>
