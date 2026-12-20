@@ -282,7 +282,8 @@
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 1
+      "rule": 1,
+      "quip": "No sector? The water truck can't drive to 'somewhere'."
     },
     {
       "id": "r24",
@@ -294,7 +295,8 @@
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 1
+      "rule": 1,
+      "quip": "Blank people count. We can't deliver to a mystery."
     },
     {
       "id": "r25",
@@ -303,7 +305,8 @@
       "people": 5,
       "water": null,
       "status": "invalid",
-      "rule": 1
+      "rule": 1,
+      "quip": "No water amount? We can't guess how thirsty they are."
     },
     {
       "id": "r26",
@@ -312,7 +315,8 @@
       "people": 2,
       "water": null,
       "status": "invalid",
-      "rule": 1
+      "rule": 1,
+      "quip": "Blank water field. Did they fall asleep mid-form?"
     },
     {
       "id": "r27",
@@ -324,43 +328,47 @@
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "Zero people? Then who is drinking the water?"
     },
     {
       "id": "r28",
       "household": "H-2903",
       "sector": "E",
-      "people": 40,
+      "people": 400,
       "water": {
         "value": 90,
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "400 people in one home? That's a whole void deck."
     },
     {
       "id": "r29",
       "household": "H-2967",
       "sector": "C",
-      "people": 18,
+      "people": -3,
       "water": {
         "value": 130,
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "Minus three people? That's not how people work."
     },
     {
       "id": "r30",
       "household": "H-3021",
       "sector": "B",
-      "people": 22,
+      "people": 99,
       "water": {
         "value": 150,
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "99 people? That's a whole CCA, not a household."
     },
     {
       "id": "r31",
@@ -372,7 +380,8 @@
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "2 L for three people? One bubble tea each."
     },
     {
       "id": "r32",
@@ -380,11 +389,12 @@
       "sector": "F",
       "people": 4,
       "water": {
-        "value": 900,
+        "value": 9000,
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "9,000 litres? Planning a swimming pool?"
     },
     {
       "id": "r33",
@@ -392,11 +402,12 @@
       "sector": "A",
       "people": 5,
       "water": {
-        "value": 250,
+        "value": 1000000,
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "A million litres? That's a reservoir, not a household."
     },
     {
       "id": "r34",
@@ -408,7 +419,8 @@
         "unit": "L"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "Asking for zero litres? Very polite, but trash."
     },
     {
       "id": "r35",
@@ -416,11 +428,12 @@
       "sector": "B",
       "people": 6,
       "water": {
-        "value": 300000,
+        "value": 5000000,
         "unit": "ml"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "5,000,000 ml is 5,000 L. Filling a hot tub?"
     },
     {
       "id": "r36",
@@ -428,11 +441,51 @@
       "sector": "C",
       "people": 3,
       "water": {
-        "value": 2000,
+        "value": 500,
         "unit": "ml"
       },
       "status": "invalid",
-      "rule": 2
+      "rule": 2,
+      "quip": "500 ml for a family? That is one water bottle."
+    },
+    {
+      "id": "r60",
+      "household": "H-4447",
+      "sector": "D",
+      "people": 1000,
+      "water": {
+        "value": 120,
+        "unit": "L"
+      },
+      "status": "invalid",
+      "rule": 2,
+      "quip": "1,000 people? Is this household a stadium?"
+    },
+    {
+      "id": "r61",
+      "household": "H-4513",
+      "sector": "B",
+      "people": 3,
+      "water": {
+        "value": 12345,
+        "unit": "L"
+      },
+      "status": "invalid",
+      "rule": 2,
+      "quip": "12,345 litres? Someone just ran a finger along the keys."
+    },
+    {
+      "id": "r62",
+      "household": "H-4578",
+      "sector": "E",
+      "people": 5,
+      "water": {
+        "value": -50,
+        "unit": "L"
+      },
+      "status": "invalid",
+      "rule": 2,
+      "quip": "Negative water? Is the house giving some back?"
     },
     {
       "id": "r37",
@@ -525,7 +578,8 @@
           "E"
         ],
         "correct": 0
-      }
+      },
+      "quip": "Sector B. Someone was typing in a hurry."
     },
     {
       "id": "r44",
@@ -545,12 +599,13 @@
           "B"
         ],
         "correct": 1
-      }
+      },
+      "quip": "Caps lock nap. Sector B, sorted."
     },
     {
       "id": "r45",
       "household": "H-3947",
-      "sector": "Secter C",
+      "sector": "Seccctor C",
       "people": 5,
       "water": {
         "value": 80,
@@ -566,12 +621,13 @@
           "C"
         ],
         "correct": 2
-      }
+      },
+      "quip": "Seccctor? Sticky keyboard. Sector C it is."
     },
     {
       "id": "r46",
       "household": "H-4012",
-      "sector": "e",
+      "sector": "Sectooor E",
       "people": 2,
       "water": {
         "value": 30,
@@ -587,12 +643,13 @@
           "C"
         ],
         "correct": 0
-      }
+      },
+      "quip": "Sectooor? Someone held down the o key."
     },
     {
       "id": "r47",
       "household": "H-4076",
-      "sector": "Sector a",
+      "sector": "Salad A",
       "people": 6,
       "water": {
         "value": 100,
@@ -607,12 +664,13 @@
           "A"
         ],
         "correct": 1
-      }
+      },
+      "quip": "Salad A? Autocorrect strikes again. Sector A."
     },
     {
       "id": "r48",
       "household": "H-4131",
-      "sector": "Setor F",
+      "sector": "Secret F",
       "people": 4,
       "water": {
         "value": 65,
@@ -628,7 +686,8 @@
           "T"
         ],
         "correct": 0
-      }
+      },
+      "quip": "Secret Sector F? Not anymore. Fixed."
     },
     {
       "id": "r49",
@@ -649,7 +708,8 @@
           "400 L"
         ],
         "correct": 1
-      }
+      },
+      "quip": "40,000 ml sounds huge. It is just 40 L."
     },
     {
       "id": "r50",
@@ -670,7 +730,8 @@
           "2.5 L"
         ],
         "correct": 0
-      }
+      },
+      "quip": "25,000 ml: same water, fewer zeros."
     },
     {
       "id": "r51",
@@ -678,7 +739,7 @@
       "sector": "C",
       "people": 7,
       "water": {
-        "value": 120000,
+        "value": 199000,
         "unit": "ml"
       },
       "status": "fixable",
@@ -686,12 +747,13 @@
       "fix": {
         "field": "water",
         "options": [
-          "1200 L",
-          "12 L",
-          "120 L"
+          "1990 L",
+          "19.9 L",
+          "199 L"
         ],
         "correct": 2
-      }
+      },
+      "quip": "199,000 ml is 199 L. Just inside the limit, phew."
     },
     {
       "id": "r52",
@@ -712,7 +774,8 @@
           "800 L"
         ],
         "correct": 0
-      }
+      },
+      "quip": "8,000 ml is 8 L. Big number, small bucket."
     },
     {
       "id": "r53",

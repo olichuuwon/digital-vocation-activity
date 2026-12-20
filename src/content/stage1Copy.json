@@ -30,7 +30,7 @@
     "5": "unusual but possible"
   },
   "toast": {
-    "correct": "Nice sort",
+    "correct": ["Nice sort", "Clean!", "Sorted.", "Sharp eyes", "Data looking fresh", "Spot on"],
     "wrongKeep": "Broken rule: {short}",
     "wrongTrashValid": "That record was fine. Keep it.",
     "wrongTrashFixable": "Fixable. Fix it, don't trash it.",

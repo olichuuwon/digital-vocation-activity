@@ -10,6 +10,7 @@ import {
   buildDeck,
   classify,
   classifyBar,
+  correctToastText,
   createLevelState,
   currentAnswer,
   cardPoints,
@@ -32,6 +33,7 @@ import {
   outlierChartScore,
   outlierHintLevel,
   peopleReached,
+  pickLine,
   stageScore,
   streakActive,
   toDataScores,
@@ -546,6 +548,29 @@ describe('outlier bonus', () => {
   });
 });
 
+describe('correct-card toast text', () => {
+  const copy = { lines: ['A', 'B', 'C'], streak: '{n} in a row', outlierKept: 'Good keep' };
+  const ok = { correct: true, rule: 2, fixed: false };
+  it('pickLine rotates and wraps, also for negative turns', () => {
+    expect([0, 1, 2, 3, 4, -1].map((t) => pickLine(copy.lines, t))).toEqual(['A', 'B', 'C', 'A', 'B', 'C']);
+    expect(pickLine([], 3)).toBe('');
+  });
+  it("a record's quip wins over streak and generic praise", () => {
+    expect(correctToastText({ status: 'invalid', quip: 'Void deck!' }, ok, 5, 0, copy)).toBe('Void deck!');
+  });
+  it('fixable quips only show after the right fix', () => {
+    const rec = { status: 'fixable' as const, quip: 'Sticky keyboard.' };
+    expect(correctToastText(rec, { correct: true, rule: 4, fixed: true }, 0, 0, copy)).toBe('Sticky keyboard.');
+    // No Fix in the level, so Trash was accepted: the "fixed it" quip would be wrong.
+    expect(correctToastText(rec, { correct: true, rule: 4, fixed: false }, 0, 0, copy)).toBe('A');
+  });
+  it('no quip: streak, then rule-5 keep, then a rotating line', () => {
+    expect(correctToastText({ status: 'valid' }, { correct: true, rule: null, fixed: false }, 3, 0, copy)).toBe('3 in a row');
+    expect(correctToastText({ status: 'valid' }, { correct: true, rule: 5, fixed: false }, 1, 0, copy)).toBe('Good keep');
+    expect(correctToastText(undefined, { correct: true, rule: null, fixed: false }, 0, 1, copy)).toBe('B');
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Content cross-check (records.json / stage1.json from the game-designer)
 // ---------------------------------------------------------------------------
@@ -570,6 +595,14 @@ describe.skipIf(!recordsJson)('content: records.json cross-check (skipped: src/c
       expect(fixOptionMatches(opt, c.fix.field, c.fix.value), `${opt} vs ${c.fix.value}`).toBe(true);
       const others = r.fix.options.filter((_, i) => i !== r.fix?.correct);
       expect(others.some((o) => fixOptionMatches(o, c.fix!.field, c.fix!.value))).toBe(false);
+    }
+  });
+
+  it('quips: plain text (no emoji), tutorial cards have none, every L1/L2 invalid or fixable card has one', () => {
+    for (const r of records) {
+      if (r.quip) expect(/\p{Extended_Pictographic}/u.test(r.quip), r.id).toBe(false);
+      if (r.tutorial) expect(r.quip, r.id).toBeUndefined();
+      else if (r.status !== 'valid' && r.rule !== 3) expect(r.quip, `${r.id} needs a quip`).toBeTruthy();
     }
   });
 

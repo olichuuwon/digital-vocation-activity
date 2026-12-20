@@ -355,6 +355,38 @@ export function createLevelState(level: CardLevel, deck: readonly DataRecord[]):
 /** True when the streak counter should show (3+ correct in a row, spec §3.3). */
 export const streakActive = (s: LevelState): boolean => s.streak >= STREAK_MIN;
 
+/** Rotating line `turn` from `lines` (wraps; stable for the same turn, so tests stay deterministic). */
+export function pickLine(lines: readonly string[], turn: number): string {
+  const n = lines.length;
+  return n ? (lines[((Math.trunc(turn) % n) + n) % n] as string) : '';
+}
+
+export interface CorrectToastCopy {
+  /** Generic praise, rotated by turn. */
+  lines: readonly string[];
+  /** Template with `{n}` (e.g. "{n} in a row"). */
+  streak: string;
+  outlierKept: string;
+}
+
+/**
+ * Text for the toast after a correct card. Precedence: the record's own quip (only when it was
+ * handled the way the card intends: kept, trashed, or fixed with the right option) → streak
+ * (3+) → rule-5 "good keep" → a rotating generic line picked by `turn`.
+ */
+export function correctToastText(
+  record: Pick<DataRecord, 'status' | 'quip'> | undefined,
+  result: Pick<JudgeResult, 'correct' | 'rule' | 'fixed'>,
+  streak: number,
+  turn: number,
+  copy: CorrectToastCopy,
+): string {
+  if (record?.quip && result.correct && (record.status !== 'fixable' || result.fixed)) return record.quip;
+  if (streak >= STREAK_MIN) return copy.streak.replace('{n}', String(streak));
+  if (result.rule === 5) return copy.outlierKept;
+  return pickLine(copy.lines, turn);
+}
+
 export function levelReducer(state: LevelState, event: LevelEvent): LevelState {
   if (state.done) return state;
   if (event.type === 'timeUp') return { ...state, done: true, endReason: 'timeUp' };

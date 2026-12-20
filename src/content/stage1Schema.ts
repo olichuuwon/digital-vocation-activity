@@ -6,6 +6,9 @@ import { z } from 'zod';
  */
 
 const ruleId = z.number().int().min(1).max(5);
+const txt = z.string().min(1);
+const words = (n: number) =>
+  txt.refine((s) => s.trim().split(/\s+/).length <= n, { message: `must be ${n} words or fewer` });
 
 /** A household request card. Raw values as the player sees them (typos and units included). */
 export const recordSchema = z
@@ -36,6 +39,12 @@ export const recordSchema = z
     duplicateOf: z.string().optional(),
     /** Fit for the 3-card tutorial: one-glance obvious, rule 1 only. */
     tutorial: z.boolean().optional(),
+    /**
+     * Optional one-liner shown in the toast when the player handles this card correctly, in place
+     * of the generic praise ("400 people? That's a whole void deck."). Keep it light; none on
+     * tutorial cards, which stay plain.
+     */
+    quip: words(12).optional(),
   })
   .superRefine((r, ctx) => {
     if (r.status === 'fixable' && (!r.fix || r.fix.correct >= r.fix.options.length))
@@ -43,6 +52,7 @@ export const recordSchema = z
     if (r.status !== 'fixable' && r.fix) ctx.addIssue({ code: 'custom', message: `${r.id}: only fixable records have fix` });
     if (r.status !== 'valid' && r.rule === null) ctx.addIssue({ code: 'custom', message: `${r.id}: needs the rule broken` });
     if (r.rule === 3 && !r.duplicateOf) ctx.addIssue({ code: 'custom', message: `${r.id}: rule 3 needs duplicateOf` });
+    if (r.tutorial && r.quip) ctx.addIssue({ code: 'custom', message: `${r.id}: tutorial cards stay plain (no quip)` });
   });
 
 export const recordsFileSchema = z
@@ -112,10 +122,6 @@ export type Stage1Content = z.infer<typeof stage1FileSchema>;
 export type CardLevel = z.infer<typeof cardLevel>;
 export type OutlierChart = z.infer<typeof outlierChart>;
 
-const txt = z.string().min(1);
-const words = (n: number) =>
-  txt.refine((s) => s.trim().split(/\s+/).length <= n, { message: `must be ${n} words or fewer` });
-
 export const stage1CopySchema = z.object({
   levelIntro: z.object({ 'data-tutorial': words(25), 'data-l1': words(25), 'data-l2': words(25), 'data-l3': words(25) }),
   tutorialHint: z.object({ keep: words(12), trash: words(12) }),
@@ -124,7 +130,8 @@ export const stage1CopySchema = z.object({
   fieldLabels: z.object({ household: txt, sector: txt, people: txt, water: txt, missing: txt }),
   ruleShort: z.object({ '1': words(3), '2': words(3), '3': words(3), '4': words(3), '5': words(3) }),
   toast: z.object({
-    correct: words(8),
+    /** Generic praise for a correct card, rotated so it doesn't repeat every time. */
+    correct: z.array(words(8)).min(1),
     wrongKeep: words(8),
     wrongTrashValid: words(8),
     wrongTrashFixable: words(8),

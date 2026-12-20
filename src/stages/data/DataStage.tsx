@@ -22,6 +22,7 @@ import s from './data.module.css';
 import { FixPicker } from './FixPicker';
 import {
   buildDeck,
+  correctToastText,
   createLevelState,
   currentAnswer,
   dataAccuracy,
@@ -34,6 +35,7 @@ import {
   outlierBonus,
   outlierHintLevel,
   peopleReached,
+  pickLine,
   SCORED_LEVEL_IDS,
   stageScore,
   STREAK_MIN,
@@ -183,13 +185,13 @@ function LevelIntro({ level, onStart }: { level: CardLevel | { id: 'data-l3'; ne
   );
 }
 
-function toastFor(result: CardResult, streak: number, next: string) {
+const correctCopy = { lines: c.toast.correct, streak: c.toast.streak, outlierKept: c.toast.outlierKept };
+
+function toastFor(result: CardResult, streak: number, next: string, turn: number) {
   const r = result.rule ?? 1;
   switch (result.kind) {
     case 'correct':
-      if (streak >= STREAK_MIN) return toast(fill(c.toast.streak, { n: streak }), 'success', next);
-      if (result.rule === 5) return toast(c.toast.outlierKept, 'success', next);
-      return toast(c.toast.correct, 'success', next);
+      return toast(correctToastText(recordsById.get(result.recordId), result, streak, turn, correctCopy), 'success', next);
     case 'wrongKeep':
     case 'fixInsteadOfTrash':
       return toast(fill(c.toast.wrongKeep, { rule: r, short: ruleShort(r) }), 'error', next);
@@ -240,7 +242,7 @@ function CardPlay({ run, level, debug, onDone }: { run: GameState; level: CardLe
       upcoming && !next.done
         ? fill(c.nextCard, { id: upcoming.household, n: next.index + 1, total: next.deck.length })
         : '';
-    if (result) toastFor(result, next.streak, spoken);
+    if (result) toastFor(result, next.streak, spoken, next.results.length - 1 + run.levelIndex);
     setFixing(false);
     if (next.done) end(next);
   };
@@ -384,7 +386,7 @@ function OutlierPlay({ run, intro, onStart, onDone }: { run: GameState; intro: b
           const j = judgeOutlier(chart, tapped);
           if (j.unusualTapped.length) toast(c.outlier.wrongTap, 'error');
           else if (j.misses.length) toast(c.outlier.missed, 'error');
-          else toast(c.toast.correct, 'success');
+          else toast(pickLine(c.toast.correct, i), 'success');
           setWrongTaps((w) => w + Math.min(2, j.falsePositives.length + j.misses.length));
           const next = [...judgements, j];
           setJudgements(next);
