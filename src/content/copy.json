@@ -21,6 +21,11 @@
     "digits": "Letters only, please: no numbers.",
     "blocked": "Please pick a different nickname."
   },
+  "counter": {
+    "word": "families",
+    "label": "{n} families reached so far",
+    "announce": "Families reached so far: {n}."
+  },
   "replay": {
     "heading": "Pick a stage",
     "intro": "There's more. Replays add bonus levels. Play one stage, then come back here. Not ranked.",

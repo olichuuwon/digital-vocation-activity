@@ -98,7 +98,7 @@
 //   createTraffic(seed) instead (precomputed so Phase A and C see identical traffic), so the 4th
 //   argument of stepCluster is the player's action. step* never mutates its input state.
 import { mulberry32 } from '../stages/data/logic';
-import { clamp } from '../state/scoring';
+import { ANSWER_UPTIME, clamp } from '../state/scoring';
 import type { Scores, StarCount } from '../state/types';
 
 export type Rng = () => number;
@@ -802,19 +802,10 @@ export function cloudScores(r: { manualUptime: number; autoUptime: number; cost:
   };
 }
 
-/** Uptime the score counts after the suggested setup was shown (no dead ends, but not full marks). */
-export const ANSWER_UPTIME = 0.97;
-
-/**
- * The uptime that scores (families and stars): capped at ANSWER_UPTIME once the answer was shown,
- * and over budget scales it by 0.8 + 0.2 × costEfficiency, so maxing every setting doesn't win.
- * The raw uptime is still what the result screen shows.
- */
-export function scoredUptime(c: Scores['cloud']): number {
-  const u = c.answerShown ? Math.min(c.autoUptime, ANSWER_UPTIME) : c.autoUptime;
-  const e = clamp(c.costEfficiency, 0, 1);
-  return clamp(e >= 1 ? u : u * (0.8 + 0.2 * e), 0, 1);
-}
+// scoredUptime and ANSWER_UPTIME are scoring (rule 4), so they live in state/scoring.ts. Re-exported
+// here so existing imports keep working; the header's families counter uses them without pulling the
+// cluster sim into the first-load bundle.
+export { ANSWER_UPTIME, scoredUptime } from '../state/scoring';
 
 /**
  * Stage score 0–1: u = clamp((autoUptime − 0.80) / (0.99 − 0.80), 0, 1), with uptime capped at

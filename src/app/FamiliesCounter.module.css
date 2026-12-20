@@ -1,0 +1,51 @@
+/*
+ * Families reached so far: the supply route's destination, sitting after the pipeline strip.
+ * Same two rows as the strip (a 20px row for the stops, then the label row), so it lines up.
+ */
+.counter {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform-origin: center;
+}
+
+.top {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text);
+}
+
+.num {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.word {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Large text (the top bar is under 16rem wide, e.g. 200% text on a phone): number and truck only;
+   the screen-reader label still says "families". */
+@container topbar (max-width: 16rem) {
+  .top {
+    height: auto;
+    min-height: 20px;
+  }
+
+  .word {
+    display: none;
+  }
+}
