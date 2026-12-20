@@ -52,6 +52,9 @@ test('Stage 2 booth: perfect play earns 3 stars and hands off to Stage 3', async
   await playCovered(page);
   await expect(page.getByRole('heading', { name: 'Audit the AI', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
+  // The chatty AI says its guess out loud, with the prediction inside the bubble.
+  await expect(page.getByTestId('ai-bubble').getByTestId('prediction')).toBeVisible();
+  await expect(page.getByTestId('ai-line')).toContainText(/\S/);
   await playAudit(page);
 
   await expect(page.getByRole('heading', { name: 'Confidence, not certainty' })).toBeVisible();
@@ -86,6 +89,7 @@ test('Stage 2 Covered Up: tiles lift over time and Reveal uses a charge', async 
   await playLabels(page);
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   const board = page.getByTestId('covered');
+  await expect(page.getByTestId('ai-bubble')).toBeVisible();
   const first = Number(await board.getAttribute('data-shown'));
   await page.getByRole('button', { name: /Reveal a tile/ }).click();
   await expect(page.getByRole('button', { name: /Reveal a tile \(1 left\)/ })).toBeVisible();

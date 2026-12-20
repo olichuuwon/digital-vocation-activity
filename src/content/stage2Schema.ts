@@ -256,6 +256,44 @@ export const stage2CopySchema = z.object({
   learned: words(25),
   /** Debrief when the stage's counts are gone (e.g. a run saved by an older version). */
   learnedNoCount: words(25),
+  /**
+   * The chatty AI (speech bubble in Covered Up and Audit the AI). Lines are 12 words or fewer.
+   * Picked deterministically by src/stages/ai/chat.ts. Audit lines may use {thing} (the model's
+   * predicted label, never the true one) and {pct} (its confidence). Covered Up lines use
+   * no placeholders and never name a label, so they can't give it away.
+   */
+  chat: z.object({
+    /** Screen-reader prefix so the bubble says who is talking. */
+    speaker: words(3),
+    /** Label as a noun phrase inside a sentence ("a medical kit", "water"). */
+    things: perLabel(words(4)),
+    audit: z.object({
+      /** By the model's confidence band: high ≥ audit.high, low < audit.low, mid between. */
+      high: z.array(words(12)).min(1),
+      mid: z.array(words(12)).min(1),
+      low: z.array(words(12)).min(1),
+      /** One silly-but-sure line per predicted label, mixed into the high band. */
+      quips: perLabel(words(12)),
+    }),
+    /** After the player's verdict, by outcome. */
+    reactions: z.object({
+      caught: z.array(words(12)).min(1),
+      trusted: z.array(words(12)).min(1),
+      missed: z.array(words(12)).min(1),
+      falseFlag: z.array(words(12)).min(1),
+    }),
+    covered: z.object({
+      /** By share of the picture showing: < 30%, < 60%, < 100%, all. */
+      peek: z.tuple([
+        z.array(words(12)).min(1),
+        z.array(words(12)).min(1),
+        z.array(words(12)).min(1),
+        z.array(words(12)).min(1),
+      ]),
+      /** After 1, 2 and 3+ wrong guesses on a picture (the hint shows at 2, the answer at 3). */
+      wrong: z.tuple([words(12), words(12), words(12)]),
+    }),
+  }),
   /** Screen-reader-only text (§10). */
   a11y: z.object({
     suggested: txt,

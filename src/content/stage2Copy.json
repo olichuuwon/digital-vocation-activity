@@ -116,5 +116,90 @@
     },
     "boxReadout": "Your box: {x}% from the left, {y}% from the top, {w}% wide, {h}% tall.",
     "truthReadout": "Right box: {x}% from the left, {y}% from the top, {w}% wide, {h}% tall."
+  },
+  "chat": {
+    "speaker": "Your AI:",
+    "things": {
+      "water": "water",
+      "food": "food",
+      "medical-kit": "a medical kit",
+      "blanket": "a blanket",
+      "tent": "a tent",
+      "generator": "a generator",
+      "flooded-road": "a flooded road",
+      "clear-road": "a clear road"
+    },
+    "audit": {
+      "high": [
+        "I'm {pct}% sure this is {thing}!",
+        "Easy one. That's {thing}. I never miss.",
+        "{pct}% sure. It's {thing}. Next question, please."
+      ],
+      "mid": [
+        "Looks like {thing} to me. About {pct}% sure.",
+        "My circuits say {thing}. Mostly. {pct}% mostly.",
+        "I'll go with {thing}. {pct}% sure, give or take."
+      ],
+      "low": [
+        "Um... {thing}? Only {pct}% sure.",
+        "Is that {thing}? Maybe? {pct}% sure. Ish.",
+        "Wild guess: {thing}. Don't quote me. {pct}%."
+      ],
+      "quips": {
+        "water": "Water? Water. Final answer.",
+        "food": "Food. I can almost smell it. I can't smell.",
+        "medical-kit": "Medical kit, obviously. I went to robot medical school.",
+        "blanket": "Definitely a blanket. Or a very flat cat.",
+        "tent": "A tent! Or a very pointy house. Tent!",
+        "generator": "Generator. Big, boxy, goes brrr. Totally sure.",
+        "flooded-road": "Flooded road. Bring a boat. Or a duck.",
+        "clear-road": "Clear road, all good. Drive on!"
+      }
+    },
+    "reactions": {
+      "caught": [
+        "Oops. You caught me. Retraining...",
+        "Busted. Adding that one to my homework.",
+        "Fair. I was very sure and very wrong."
+      ],
+      "trusted": [
+        "Told you!",
+        "See? I do know some things.",
+        "Nailed it. High five? I have no hands."
+      ],
+      "missed": [
+        "Heh. I fooled us both on that one.",
+        "I sounded sure, didn't I? That's the trap."
+      ],
+      "falseFlag": [
+        "Hey! I was right that time!",
+        "Ouch. That one was actually correct."
+      ]
+    },
+    "covered": {
+      "peek": [
+        [
+          "I see purple squares. My guess: purple squares.",
+          "Only a few tiles up. I'd just be guessing."
+        ],
+        [
+          "Something's under there. No idea what yet.",
+          "I'm getting a vibe. Not a label. A vibe."
+        ],
+        [
+          "Most of it's showing. Your call. I'm still thinking.",
+          "Nearly there. You can probably beat me to this."
+        ],
+        [
+          "No tiles left. Even I should get this.",
+          "Whole picture! Okay, now I feel confident."
+        ]
+      ],
+      "wrong": [
+        "Not that one. Honestly, I'd have guessed that too.",
+        "Still no. The hint just popped up. Have a peek.",
+        "The answer's marked now. Even I can't miss it."
+      ]
+    }
   }
 }
