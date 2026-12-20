@@ -5,8 +5,9 @@
   padding: 0;
   flex: 1;
   display: grid;
-  /* 4 across at normal text; 2 per row at large text (200%), so words never split. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.8rem), 1fr));
+  /* 4 across at normal text, beside the families counter even at 360px; 2 per row at large text
+     (the top bar's container query below), so words never split. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   min-width: 0;
   row-gap: 4px;
 }
@@ -106,4 +107,11 @@
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+
+/* Large text (top bar under 16rem: e.g. 200% text on a phone): two stops per row. */
+@container topbar (max-width: 16rem) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

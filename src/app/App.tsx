@@ -4,6 +4,7 @@ import { ToastHost } from '../components/Toast';
 import { useGame } from '../state/store';
 import type { Stage } from '../state/types';
 import { DebugPanel } from './DebugPanel';
+import { FamiliesCounter } from './FamiliesCounter';
 import { isDevComponentsPath, isHostPath, parseParams } from './params';
 import { PipelineStrip } from './PipelineStrip';
 import { useAnnouncer } from './screenFocus';
@@ -121,6 +122,10 @@ function GameApp() {
     <div className={ui.shell}>
       <header className={ui.topbar}>
         {run && inRun ? <PipelineStrip stage={run.stage} /> : <span style={{ flex: 1 }} />}
+        {/* Families so far during Stages 1-4 of the run itself: the finale reveals the total, and a one-stage replay goes back to the run's results. */}
+        {run && inRun && run.stage >= 1 && run.stage <= 4 && run.replaying === undefined && (
+          <FamiliesCounter scores={run.scores} stage={run.stage} />
+        )}
         <button
           type="button"
           className={ui.iconBtn}

@@ -40,6 +40,8 @@ export const copySchema = z.object({
     heading: text, label: text, hint: text.refine((s) => /real name/i.test(s), 'must warn against real names'),
     suggest: text, start: text, back: text, empty: text, tooLong: text, digits: text, blocked: text,
   }),
+  /** Top-bar families counter during Stages 1-4 (state/scoring.ts familiesSoFar). label is screen-reader only. */
+  counter: z.object({ word: text, label: text, announce: text }),
   /** Free play after a finished run: replays unlock the bonus levels. */
   replay: z.object({ heading: text, intro: text, teaser: text, bonusOne: text, bonusMany: text }),
   settings: z.object({
