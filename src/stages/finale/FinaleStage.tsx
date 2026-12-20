@@ -8,6 +8,7 @@ import { copy, fill, stageContent, stages } from '../../content';
 import { TEAMS, type Team } from '../../content/finaleSchema';
 import { formatBoardDate, sgtDate } from '../../net/sgtTime';
 import { useGame, useRelaxed } from '../../state/store';
+import { familiesSoFar } from '../../state/scoring';
 import { formatClock, RELAXED_FACTOR } from '../../state/timer';
 import type { GameState, Stage } from '../../state/types';
 import { c as aiCopy } from '../ai/content';
@@ -106,7 +107,7 @@ export default function FinaleStage({
   if (run.finishedAt && phase !== 'debrief') return <Debrief run={run} onHome={onHome} onLeaderboard={onLeaderboard} onReplay={onReplay} />;
   // One tap from the reveal into Live Ops: the reveal also says how Live Ops works. ('intro' is
   // an older saved phase, shown as the reveal.)
-  if (phase === 'reveal' || phase === 'intro') return <Reveal p={p} logicPlayed={played(run).logic} onGo={() => go('live')} />;
+  if (phase === 'reveal' || phase === 'intro') return <Reveal p={p} from={Math.min(familiesSoFar(run.scores, 3), p.families)} logicPlayed={played(run).logic} onGo={() => go('live')} />;
   if (phase === 'live')
     return (
       <LiveOps
@@ -129,7 +130,7 @@ export default function FinaleStage({
  * climbs to the run's number. Reduced motion shows the end state straight away. The four stage
  * numbers sit underneath as small chips; Start shift is live from the first frame.
  */
-function Reveal({ p, logicPlayed, onGo }: { p: ReturnType<typeof pipeline>; logicPlayed: boolean; onGo: () => void }) {
+function Reveal({ p, from, logicPlayed, onGo }: { p: ReturnType<typeof pipeline>; from: number; logicPlayed: boolean; onGo: () => void }) {
   const reduce = useReducedMotion();
   const [prog, setProg] = useState(reduce ? 1 : 0);
   useEffect(() => {
@@ -157,7 +158,8 @@ function Reveal({ p, logicPlayed, onGo }: { p: ReturnType<typeof pipeline>; logi
         <FinaleCity families={p.families} progress={shown} trucks={shown} />
       </div>
       <p className={s.bigNumber} aria-hidden="true" data-testid="reveal-count">
-        {nf.format(Math.round(p.families * shown))}
+        {/* Picks up where the top-bar counter left off (Stage 3's value), so the jump reads as the app going live. */}
+        {nf.format(Math.round(from + (p.families - from) * shown))}
       </p>
       <p className={s.under}>
         <UnderBigNumber template={c.reveal.families} n={nf.format(p.families)} />
