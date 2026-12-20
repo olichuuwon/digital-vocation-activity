@@ -15,7 +15,7 @@ import { allGeneratedNames, checkNickname } from '../src/net/moderation';
 const read = (f: string) => readFileSync(fileURLToPath(new URL(`./migrations/${f}`, import.meta.url)), 'utf8');
 /** Every migration, in order (as Supabase applies them). */
 const TEAM_ERA = ['0001_runs.sql', '0002_min_duration.sql', '0004_passphrase.sql', '0005_name_filter.sql', '0006_blocklist_refresh.sql'];
-const migration = [...TEAM_ERA, '0007_solo_board.sql', '0008_latest_first.sql', '0009_board_run_time.sql'].map(read).join('\n');
+const migration = [...TEAM_ERA, '0007_solo_board.sql', '0008_latest_first.sql', '0009_board_run_time.sql', '0010_session_board.sql'].map(read).join('\n');
 
 const SUPABASE_LIKE_SETUP = `
   create role anon nologin;
@@ -402,6 +402,38 @@ describe('solo board (0007)', () => {
       ),
     );
     expect(e.message).toMatch(/runs_group_size_range/);
+  });
+});
+
+describe('session board (0010)', () => {
+  const since = (iso: string | null) =>
+    asAnon(async () =>
+      (await db.query<BoardRow>('select *, board_date::text as board_date from public.leaderboard_since($1::timestamptz)', [iso])).rows,
+    );
+
+  it('ranks only visible runs finished since the start time, best first', async () => {
+    const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+    await seed([
+      { name: 'Earlier round', families: 1200, finishedAt: ago(120) },
+      { name: 'Slow', families: 800, duration: 900, finishedAt: ago(20) },
+      { name: 'Fast', families: 800, duration: 600, finishedAt: ago(10) },
+      { name: 'Top', families: 1000, finishedAt: ago(5) },
+      { name: 'Hidden', families: 1199, finishedAt: ago(5), hidden: true },
+    ]);
+    const rows = await since(ago(60));
+    expect(rows.map((r) => r.group_name)).toEqual(['Top', 'Fast', 'Slow']);
+    expect(rows.map((r) => r.rank)).toEqual([1, 2, 3]);
+  });
+
+  it('caps at 50 and refuses start times older than 31 days or null', async () => {
+    await seed(Array.from({ length: 55 }, (_, i) => ({ name: `S${i}`, families: i })));
+    expect(await since(new Date(Date.now() - 3_600_000).toISOString())).toHaveLength(50);
+    expect(await since(new Date(Date.now() - 40 * 86_400_000).toISOString())).toHaveLength(0);
+    expect(await since(null)).toHaveLength(0);
+  });
+
+  it('0010 is plain ASCII', () => {
+    expect([...read('0010_session_board.sql')].every((c) => c.charCodeAt(0) < 128)).toBe(true);
   });
 });
 

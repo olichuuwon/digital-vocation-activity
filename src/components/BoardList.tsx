@@ -10,7 +10,7 @@ const nf = new Intl.NumberFormat('en-SG');
 function Row({ row, own, showDate }: { row: BoardRow; own: boolean; showDate: boolean }) {
   return (
     <li className={`${s.row} ${own ? s.own : ''}`} data-testid="board-row" data-own={own || undefined}>
-      <span className={s.rank}>
+      <span className={`${s.rank} ${row.rank <= 3 ? (s[`medal${row.rank}`] ?? '') : ''}`} data-medal={row.rank <= 3 || undefined}>
         <span className="visually-hidden">{t.rank} </span>
         {row.rank}
       </span>
@@ -88,10 +88,12 @@ interface BoardViewProps {
   emptyText: string;
   label: string;
   showDate?: boolean;
+  /** What to say when the backend refuses this board (e.g. a migration not applied yet). */
+  unavailableText?: string;
 }
 
 /** Board with its loading, empty, error and "unavailable" states. */
-export function BoardView({ board, emptyText, label, showDate }: BoardViewProps) {
+export function BoardView({ board, emptyText, label, showDate, unavailableText }: BoardViewProps) {
   // The wrapper stays mounted across states, so "Try again" can hand focus to it (WCAG 2.4.3).
   const wrapRef = useRef<HTMLDivElement>(null);
   const empty = board.rows.length === 0 && !board.pinned;
@@ -113,7 +115,7 @@ export function BoardView({ board, emptyText, label, showDate }: BoardViewProps)
     const unavailable = board.errorKind === 'unavailable';
     body = (
       <div className={s.state} data-testid="board-error">
-        <p role="alert">{unavailable ? t.unavailable : t.error}</p>
+        <p role="alert">{unavailable ? (unavailableText ?? t.unavailable) : t.error}</p>
         {!unavailable && (
           <button
             type="button"

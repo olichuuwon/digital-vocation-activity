@@ -140,3 +140,16 @@ test('?debug=1 does not offer a test submit on a production build', async ({ pag
   await openBoard(page, '?debug=1');
   await expect(page.getByRole('button', { name: 'Submit test run' })).toHaveCount(0);
 });
+
+test('Session tab ranks runs since a chosen Singapore time', async ({ page }) => {
+  const calls = await mockSupabase(page, {
+    leaderboard_today: () => ({ body: todayRows }),
+    leaderboard_since: () => ({ body: [boardRow(1, 7, 'Round Two Hero', 1000)] }),
+  });
+  await openBoard(page);
+  await page.getByRole('tab', { name: 'Session' }).click();
+  await page.getByLabel('Session started at (Singapore time)').fill('2026-12-20T14:30');
+  await expect(page.getByTestId('board-row')).toContainText('Round Two Hero');
+  await expect(page.getByText('Top 50 since 20 Dec, 14:30, best first.')).toBeVisible();
+  expect(calls.some((c) => c.name === 'leaderboard_since' && c.args.p_since === '2026-12-20T14:30:00+08:00')).toBe(true);
+});

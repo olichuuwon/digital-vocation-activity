@@ -164,6 +164,9 @@ export const fetchToday = async () => parseBoard(await rpc('leaderboard_today'))
 export const fetchAll = async (date?: string | null) =>
   parseBoard(await rpc('leaderboard_all', { p_date: date ? parse(isoDate, date) : null }));
 
+/** Session board (migration 0010): runs finished since `since` (an ISO instant), best first. */
+export const fetchSince = async (since: string) => parseBoard(await rpc('leaderboard_since', { p_since: since }));
+
 export async function fetchRank(id: number): Promise<BoardRow | null> {
   return parseBoard(await rpc('run_rank', { p_id: id }))[0] ?? null;
 }

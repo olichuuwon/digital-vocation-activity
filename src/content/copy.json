@@ -67,7 +67,15 @@
     "testSubmit": "Submit test run",
     "testSubmitted": "Test run submitted.",
     "testFailed": "Test run failed: {reason}",
-    "count": "{count} runs on the board."
+    "count": "{count} runs on the board.",
+    "session": "Session",
+    "sessionLabel": "Session started at (Singapore time)",
+    "sessionNote": "Top 50 since {time}, best first.",
+    "emptySession": "No runs since then.",
+    "sessionUnavailable": "The session view isn't switched on yet. Today and View all still work.",
+    "first": "1st",
+    "second": "2nd",
+    "third": "3rd"
   },
   "rank": {
     "submitting": "Saving your score…",
@@ -103,7 +111,12 @@
     "hiddenTag": "Hidden",
     "hiddenDone": "Hidden: {name}",
     "shownDone": "Visible again: {name}",
-    "stale": "Reconnecting… last updated {time} SGT"
+    "stale": "Reconnecting… last updated {time} SGT",
+    "sessionBoard": "Session leaderboard",
+    "startSession": "Start a new session now",
+    "sessionStartLabel": "Session started at (Singapore time)",
+    "showToday": "Show all of today",
+    "sessionHint": "Start a session when a new round begins. The board then ranks only runs from that time."
   },
   "components": {
     "timeLeft": "Time left",

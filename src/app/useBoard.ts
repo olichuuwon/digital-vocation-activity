@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchAll, fetchRank, fetchToday, LeaderboardError, type BoardRow, type LeaderboardErrorKind } from '../net/leaderboard';
+import { fetchAll, fetchRank, fetchSince, fetchToday, LeaderboardError, type BoardRow, type LeaderboardErrorKind } from '../net/leaderboard';
 import { loadOwnRunIds } from '../net/ownRuns';
 import { sgtDate } from '../net/sgtTime';
 
-export type BoardQuery = { kind: 'today' } | { kind: 'all'; date: string | null };
+export type BoardQuery = { kind: 'today' } | { kind: 'all'; date: string | null } | { kind: 'since'; since: string };
 
 export interface BoardState {
   status: 'loading' | 'ready' | 'error';
@@ -21,7 +21,8 @@ const initial: BoardState = { status: 'loading', errorKind: null, rows: [], pinn
 async function fetchBoard(query: BoardQuery): Promise<(prev: BoardState) => BoardState> {
   const ownIds = loadOwnRunIds();
   try {
-    const rows = query.kind === 'today' ? await fetchToday() : await fetchAll(query.date);
+    const rows =
+      query.kind === 'today' ? await fetchToday() : query.kind === 'since' ? await fetchSince(query.since) : await fetchAll(query.date);
     let pinned: BoardRow | null = null;
     const latestOwn = ownIds[0];
     if (query.kind === 'today' && latestOwn !== undefined && !rows.some((r) => ownIds.includes(r.id))) {
@@ -42,7 +43,7 @@ async function fetchBoard(query: BoardQuery): Promise<(prev: BoardState) => Boar
  * immediately when it becomes visible again.
  */
 export function useBoard(query: BoardQuery, pollMs?: number) {
-  const key = query.kind === 'today' ? 'today' : `all:${query.date ?? ''}`;
+  const key = query.kind === 'today' ? 'today' : query.kind === 'since' ? `since:${query.since}` : `all:${query.date ?? ''}`;
   // State is tagged with its query, so switching tabs shows "loading" until new data lands.
   const [tagged, setTagged] = useState<{ key: string; state: BoardState }>({ key, state: initial });
   const state = tagged.key === key ? tagged.state : initial;

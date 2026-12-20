@@ -34,6 +34,32 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Top three: a medal disc behind the number (the number carries the meaning). */
+.medal1,
+.medal2,
+.medal3 {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 2.25em;
+  height: 2.25em;
+  border-radius: 999px;
+  font-size: 1.125rem;
+  color: #14181f;
+}
+
+.medal1 {
+  background: #f5c84c;
+}
+
+.medal2 {
+  background: #cfd6de;
+}
+
+.medal3 {
+  background: #e2a46b;
+}
+
 .body {
   min-width: 0;
   display: flex;

@@ -3,7 +3,8 @@ import { BoardView } from '../../components/BoardList';
 import { copy, fill } from '../../content';
 import { LeaderboardError, submitRun } from '../../net/leaderboard';
 import { rememberOwnRun } from '../../net/ownRuns';
-import { formatBoardDate, sgtDate } from '../../net/sgtTime';
+import { formatBoardDate, formatSgtLocal, sgtDate, sgtLocal, sgtLocalToIso } from '../../net/sgtTime';
+import { loadSessionStart, saveSessionStart } from '../sessionStart';
 import { newUuid } from '../../net/uuid';
 import { useAnnouncer, useScreenHeading } from '../screenFocus';
 import ui from '../ui.module.css';
@@ -12,19 +13,34 @@ import s from './Leaderboard.module.css';
 import { Icon } from '../../components/Icon';
 
 const t = copy.leaderboard;
-type Tab = 'today' | 'all';
+type Tab = 'today' | 'session' | 'all';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'today', label: t.today },
   { id: 'all', label: t.all },
+  { id: 'session', label: t.session },
 ];
 
-/** Leaderboard from Home (§3.6): Today (default) and View all with a day filter. */
+/** Leaderboard from Home (§3.6): Today (default), Session (runs since a start time) and View all with a day filter. */
 export function Leaderboard({ onBack, debug }: { onBack: () => void; debug: boolean }) {
   const headingRef = useScreenHeading<HTMLHeadingElement>(t.heading);
   const [tab, setTab] = useState<Tab>('today');
   const [date, setDate] = useState<string | null>(null);
-  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ today: null, all: null });
-  const board = useBoard(tab === 'today' ? { kind: 'today' } : { kind: 'all', date });
+  const [since, setSinceState] = useState<string>(() => loadSessionStart());
+  const setSince = (v: string) => {
+    setSinceState(v);
+    if (sgtLocalToIso(v)) saveSessionStart(v);
+  };
+  const sinceIso = sgtLocalToIso(since);
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ today: null, session: null, all: null });
+  const board = useBoard(
+    tab === 'today'
+      ? { kind: 'today' }
+      : tab === 'session' && sinceIso
+        ? { kind: 'since', since: sinceIso }
+        : tab === 'session'
+          ? { kind: 'today' }
+          : { kind: 'all', date },
+  );
 
   // Arrow keys / Home / End move between tabs (WAI-ARIA tabs, automatic activation).
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -42,8 +58,15 @@ export function Leaderboard({ onBack, debug }: { onBack: () => void; debug: bool
     tabRefs.current[id]?.focus();
   };
 
-  const note = tab === 'today' ? t.todayNote : date ? fill(t.dateNote, { date: formatBoardDate(date) }) : t.allTimeNote;
-  const emptyText = tab === 'today' ? t.emptyToday : date ? t.emptyDate : t.emptyAll;
+  const note =
+    tab === 'today'
+      ? t.todayNote
+      : tab === 'session'
+        ? fill(t.sessionNote, { time: formatSgtLocal(since) })
+        : date
+          ? fill(t.dateNote, { date: formatBoardDate(date) })
+          : t.allTimeNote;
+  const emptyText = tab === 'today' ? t.emptyToday : tab === 'session' ? t.emptySession : date ? t.emptyDate : t.emptyAll;
 
   return (
     <main className={ui.screen}>
@@ -72,6 +95,20 @@ export function Leaderboard({ onBack, debug }: { onBack: () => void; debug: bool
         ))}
       </div>
       <section role="tabpanel" id="board-panel" aria-labelledby={`board-tab-${tab}`} className={s.panel}>
+        {tab === 'session' && (
+          <div className={s.filter}>
+            <label className={s.dateLabel}>
+              {t.sessionLabel}
+              <input
+                type="datetime-local"
+                className={s.date}
+                value={since}
+                max={sgtLocal()}
+                onChange={(e) => setSince(e.target.value)}
+              />
+            </label>
+          </div>
+        )}
         {tab === 'all' && (
           <div className={s.filter}>
             <label className={s.dateLabel}>
@@ -90,7 +127,13 @@ export function Leaderboard({ onBack, debug }: { onBack: () => void; debug: bool
           </div>
         )}
         <p className={ui.muted}>{note}</p>
-        <BoardView board={board} emptyText={emptyText} label={note} showDate={tab === 'all' && date === null} />
+        <BoardView
+          board={board}
+          emptyText={emptyText}
+          label={note}
+          showDate={tab === 'all' && date === null}
+          unavailableText={tab === 'session' ? t.sessionUnavailable : undefined}
+        />
       </section>
       <div className={ui.actions}>
         {debug && import.meta.env.DEV && <DebugSubmit onDone={board.reload} />}

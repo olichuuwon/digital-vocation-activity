@@ -89,3 +89,30 @@ test('facilitator: lockout message after too many wrong tries', async ({ page })
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByText('Too many wrong tries. Try again in 10 minutes.')).toBeVisible();
 });
+
+test('starting a session ranks only runs since then, and survives a reload', async ({ page }) => {
+  const calls = await mockSupabase(page, {
+    leaderboard_today: () => ({ body: [boardRow(1, 1, 'Morning Round', 1100)] }),
+    leaderboard_since: () => ({ body: [boardRow(1, 2, 'This Round', 900)] }),
+  });
+  await page.goto('/host');
+  await expect(page.getByTestId('board-row')).toContainText('Morning Round');
+  await page.getByRole('button', { name: 'Start a new session now' }).click();
+  await expect(page.getByRole('heading', { name: 'Session leaderboard' })).toBeVisible();
+  await expect(page.getByTestId('board-row')).toContainText('This Round');
+  await expect(page.getByTestId('host-session')).toContainText(/Top 50 since \d+ \w{3}, \d\d:\d\d/);
+  const sent = calls.find((c) => c.name === 'leaderboard_since')!.args.p_since as string;
+  expect(sent).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+08:00$/);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Session leaderboard' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show all of today' }).click();
+  await expect(page.getByRole('heading', { name: "Today's leaderboard" })).toBeVisible();
+  await expect(page.getByTestId('board-row')).toContainText('Morning Round');
+});
+
+test('session board says so plainly when the database update is not applied yet', async ({ page }) => {
+  await mockSupabase(page, { leaderboard_today: () => ({ body: [] }) }); // leaderboard_since → 404 PGRST202
+  await page.goto('/host');
+  await page.getByRole('button', { name: 'Start a new session now' }).click();
+  await expect(page.getByTestId('board-error')).toContainText("The session view isn't switched on yet");
+});

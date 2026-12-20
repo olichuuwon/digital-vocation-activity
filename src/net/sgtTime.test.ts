@@ -1,4 +1,4 @@
-import { formatBoardDate, formatSgtTime, parseTimestamp, sgtDate } from './sgtTime';
+import { formatBoardDate, formatSgtLocal, formatSgtTime, parseTimestamp, sgtDate, sgtLocal, sgtLocalToIso } from './sgtTime';
 
 describe('formatSgtTime', () => {
   it('converts UTC to Singapore clock time (UTC+8)', () => {
@@ -35,5 +35,19 @@ describe('formatBoardDate', () => {
   it('formats ISO dates for the all-time board', () => {
     expect(formatBoardDate('2026-10-07')).toBe('7 Oct 2026');
     expect(formatBoardDate('bad')).toBe('bad');
+  });
+});
+
+describe('session start helpers', () => {
+  it('reads a datetime-local value as Singapore time', () => {
+    expect(sgtLocalToIso('2026-12-20T14:30')).toBe('2026-12-20T14:30:00+08:00');
+    expect(Date.parse(sgtLocalToIso('2026-12-20T14:30')!)).toBe(Date.parse('2026-12-20T06:30:00Z'));
+    expect(sgtLocalToIso('')).toBeNull();
+    expect(sgtLocalToIso('2026-12-20')).toBeNull();
+  });
+
+  it('formats an instant as a Singapore datetime-local value and a short label', () => {
+    expect(sgtLocal(Date.parse('2026-12-20T16:05:00Z'))).toBe('2026-12-21T00:05');
+    expect(formatSgtLocal('2026-12-20T14:30')).toBe('20 Dec, 14:30');
   });
 });

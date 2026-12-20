@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BoardView } from '../../components/BoardList';
 import { copy, fill } from '../../content';
 import { hostListRecent, LeaderboardError, setHidden, type HostRow, type HostStatus } from '../../net/leaderboard';
-import { formatSgtTime } from '../../net/sgtTime';
+import { formatSgtLocal, formatSgtTime, sgtLocal, sgtLocalToIso } from '../../net/sgtTime';
+import { clearSessionStart, hasSessionStart, loadSessionStart, saveSessionStart } from '../sessionStart';
 import { gameUrl, parseParams } from '../params';
 import { useScreenHeading } from '../screenFocus';
 import ui from '../ui.module.css';
@@ -16,7 +17,16 @@ const POLL_MS = 10_000;
 /** `/host` booth screen: QR to the game, live Today board, facilitator panel. */
 export default function Host() {
   const headingRef = useScreenHeading<HTMLHeadingElement>(t.heading);
-  const board = useBoard({ kind: 'today' }, POLL_MS);
+  // A session (one round of the event) ranks only runs since its start time (migration 0010).
+  const [session, setSession] = useState<string | null>(() => (hasSessionStart() ? loadSessionStart() : null));
+  const sessionIso = session ? sgtLocalToIso(session) : null;
+  const pickSession = (v: string | null) => {
+    setSession(v);
+    if (v && sgtLocalToIso(v)) saveSessionStart(v);
+    if (v === null) clearSessionStart();
+  };
+  const board = useBoard(sessionIso ? { kind: 'since', since: sessionIso } : { kind: 'today' }, POLL_MS);
+  const boardTitle = sessionIso ? t.sessionBoard : t.board;
   const url = gameUrl(window.location.origin, import.meta.env.BASE_URL, parseParams(window.location.search).relaxed);
   const [qr, setQr] = useState<string | null>(null);
 
@@ -49,7 +59,12 @@ export default function Host() {
         </section>
 
         <section className={`${ui.card} ${s.boardCard}`} aria-labelledby="host-board">
-          <h2 id="host-board">{t.board}</h2>
+          <h2 id="host-board">{boardTitle}</h2>
+          {session && sessionIso && (
+            <p className={s.sessionSince} data-testid="host-session">
+              {fill(copy.leaderboard.sessionNote, { time: formatSgtLocal(session) })}
+            </p>
+          )}
           {board.updatedAt && (
             <p className={ui.muted} data-testid="host-updated">
               {fill(board.errorKind ? t.stale : t.updated, {
@@ -57,7 +72,33 @@ export default function Host() {
               })}
             </p>
           )}
-          <BoardView board={board} emptyText={copy.leaderboard.emptyToday} label={t.board} />
+          <BoardView
+            board={board}
+            emptyText={sessionIso ? copy.leaderboard.emptySession : copy.leaderboard.emptyToday}
+            label={boardTitle}
+            unavailableText={sessionIso ? copy.leaderboard.sessionUnavailable : undefined}
+          />
+          <div className={s.session}>
+            <p className={ui.muted}>{t.sessionHint}</p>
+            <button type="button" className={`${ui.btn} ${ui.primary}`} onClick={() => pickSession(sgtLocal())}>
+              {t.startSession}
+            </button>
+            <label className={s.pinLabel}>
+              {t.sessionStartLabel}
+              <input
+                type="datetime-local"
+                className={s.pin}
+                value={session ?? ''}
+                max={sgtLocal()}
+                onChange={(e) => pickSession(e.target.value || null)}
+              />
+            </label>
+            {session !== null && (
+              <button type="button" className={ui.btn} onClick={() => pickSession(null)}>
+                {t.showToday}
+              </button>
+            )}
+          </div>
         </section>
 
         <FacilitatorPanel onChanged={board.reload} />

@@ -62,6 +62,8 @@ export const copySchema = z.object({
     emptyDate: text, emptyAll: text, error: text, unavailable: text, retry: text, back: text,
     rank: text, families: text, finished: text, runTime: text, minSec: text, you: text, pinned: text,
     count: text, testSubmit: text, testSubmitted: text, testFailed: text,
+    session: text, sessionLabel: text, sessionNote: text, emptySession: text, sessionUnavailable: text,
+    first: text, second: text, third: text,
   }),
   /** Debrief: where this run landed on today's board. */
   rank: z.object({
@@ -73,6 +75,7 @@ export const copySchema = z.object({
     lock: text, refresh: text, checking: text, wrongPin: text, locked: text, notConfigured: text,
     networkError: text, noneToday: text, hide: text, unhide: text, hiddenTag: text,
     hiddenDone: text, shownDone: text, stale: text,
+    sessionBoard: text, startSession: text, sessionStartLabel: text, showToday: text, sessionHint: text,
   }),
   components: z.object({
     timeLeft: text, secondsLeft: text, timeUp: text, paused: text, starsLabel: text, continue: text,

@@ -38,3 +38,27 @@ export function formatBoardDate(date: string): string {
   if (!m) return date;
   return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1] ?? m[2]} ${m[1]}`;
 }
+
+/**
+ * A Singapore wall-clock time from a `datetime-local` input (`YYYY-MM-DDTHH:MM`) as an ISO
+ * instant (`…+08:00`), or null if it can't be read. Used for the session board's start time.
+ */
+export function sgtLocalToIso(local: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(local.trim());
+  if (!m) return null;
+  const iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+08:00`;
+  return Number.isFinite(Date.parse(iso)) ? iso : null;
+}
+
+/** An instant as a `datetime-local` value in Singapore time (`YYYY-MM-DDTHH:MM`). */
+export function sgtLocal(at: Date | number = Date.now()): string {
+  const d = new Date((typeof at === 'number' ? at : at.getTime()) + SGT_OFFSET_MS);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
+/** `2026-12-20T14:30` → `20 Dec, 14:30` (the session board's label). */
+export function formatSgtLocal(local: string): string {
+  const [date = '', time = ''] = local.split('T');
+  const day = formatBoardDate(date).replace(/ \d{4}$/, ',');
+  return `${day} ${time}`;
+}
