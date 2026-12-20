@@ -198,10 +198,39 @@
   cursor: not-allowed;
 }
 
-/* Palette */
+/* Palette: a row of four arrow blocks (icon over a short name), then the other blocks. */
 .palette {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arrowRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.75rem), 1fr));
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.arrowRow .paletteBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  font-size: 0.875rem;
+}
+
+.otherRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+  gap: 6px;
+}
+
+.otherRow .paletteBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
@@ -301,5 +330,39 @@
   .paletteBtn[data-guide='true'],
   .runBtn[data-guide='true'] {
     animation: none;
+  }
+}
+
+/* Route preview: a dotted line on the map showing where the program would drive (see GridMap). */
+.routeUnder,
+.routeDots {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0 2.6;
+}
+
+.routeUnder {
+  stroke: #1d2433;
+  stroke-width: 2.1;
+  opacity: 0.7;
+}
+
+.routeDots {
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+/* The dots drift towards the end of the route; both layers move together so they stay aligned. */
+@media (prefers-reduced-motion: no-preference) {
+  .routeUnder,
+  .routeDots {
+    animation: routeMarch 1.4s linear infinite;
+  }
+}
+
+@keyframes routeMarch {
+  to {
+    stroke-dashoffset: -2.6;
   }
 }

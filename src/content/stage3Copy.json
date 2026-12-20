@@ -1,24 +1,25 @@
 {
   "levelIntro": {
-    "logic-tutorial": "A program is a list of steps. Tap blocks to build one: drive to the house, then drop supplies. Then tap Run.",
-    "logic-l1": "Two houses need supplies, and order matters. Plan which one to visit first so your program fits the block limit.",
-    "logic-l2": "Same kind of trip, fewer blocks allowed. The Repeat block does the steps inside it several times. Use it to say it shorter.",
-    "logic-l3": "One of two roads floods, and it changes every run. The If block is already in place: fill in both roads.",
+    "logic-tutorial": "A program is a list of steps. Each arrow block moves the truck one square. Drive to the house, drop supplies, then tap Run.",
+    "logic-l1": "Two houses, and order matters: pick which to visit first. The dotted line on the map shows where your program drives.",
+    "logic-l2": "The houses follow a pattern, and blocks are scarce. Repeat does the steps inside it several times. Use it to say it shorter.",
+    "logic-l3": "One road of two floods, different every run. The If block checks one square ahead, where the truck points. Fill in both roads.",
     "logic-l4": "Bonus level: this program has a bug (a mistake in the steps). Run it, watch where the truck goes wrong, then swap the bad block.",
     "logic-l5": "Bonus level: each house needs water, food or a medical kit. “Ask the AI” uses the model you trained earlier to pick the right one."
   },
   "levelHint": {
-    "logic-tutorial": "Count the squares to each corner. Turn where the road turns, then Drop supplies at the house.",
-    "logic-l1": "Trace both orders with your finger. Pick the one with fewer moves and turns, since each costs a block.",
-    "logic-l2": "Spot the part that repeats. Put it inside Repeat and set how many times.",
-    "logic-l3": "If the road ahead floods, take the side road. Blocks after the If run on both roads.",
-    "logic-l4": "Tap Step to go one block at a time. Watch for the first move that doesn't match the road.",
+    "logic-tutorial": "Follow the grey road one square at a time, then Drop supplies at the house.",
+    "logic-l1": "Trace both orders with your finger. Pick the shorter trip, since every square costs a block.",
+    "logic-l2": "Spot the steps that repeat for each house. Put them inside Repeat and set how many times.",
+    "logic-l3": "The truck starts pointing down. If that square floods, use the other road. Blocks after the If run either way.",
+    "logic-l4": "Watch the dotted line, or tap Step. Find the first arrow that leaves the road or misses a house.",
     "logic-l5": "Use “Ask the AI, then drop” at every house. It works out what each house needs."
   },
   "blocks": {
-    "forward": "Move forward",
-    "left": "Turn left",
-    "right": "Turn right",
+    "goUp": "Go up",
+    "goDown": "Go down",
+    "goLeft": "Go left",
+    "goRight": "Go right",
     "drop": "Drop supplies",
     "repeat": "Repeat",
     "ifFlooded": "If road ahead is flooded",
@@ -37,8 +38,8 @@
     "insideThen": "Adding inside If flooded",
     "insideElse": "Adding inside Otherwise",
     "remove": "Remove",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
+    "moveUp": "Move earlier",
+    "moveDown": "Move later",
     "times": "×{n}",
     "more": "More times",
     "fewer": "Fewer times",
@@ -47,7 +48,7 @@
     "swapPrompt": "Now pick a block to swap in.",
     "editsLeft": "Swaps left: {n}",
     "guideStep": "Step {n} of {total}: tap {block}",
-    "guideRun": "Your program is ready. Tap Run.",
+    "guideRun": "The dotted line shows the route. Tap Run.",
     "ghostAdd": "Tap to add {block}",
     "ghostSwap": "Tap to change this to {block}",
     "ghostCount": "Tap to set Repeat ×{n}",
@@ -62,7 +63,7 @@
     "running": "Running…",
     "showAnswer": "Show me",
     "success": "Delivered. Every house got its supplies.",
-    "crash": "Oops, the truck drove off the road. Check your turns and moves.",
+    "crash": "Oops, the truck drove off the road. Check your arrows.",
     "stuck": "The truck drove into flood water. Find a dry road.",
     "noHouse": "No house here. Drop supplies only when the truck reaches a house.",
     "wrongSupply": "This house needs something specific. Use “Ask the AI, then drop” here.",
@@ -74,7 +75,7 @@
   },
   "map": {
     "label": "Map, {size} by {size}",
-    "truck": "Truck at row {row}, column {col}, facing {dir}",
+    "truck": "Truck at row {row}, column {col}, pointing {dir}",
     "depot": "Depot",
     "house": "House",
     "delivered": "House, supplies delivered",
@@ -88,10 +89,10 @@
       "M": "needs a medical kit"
     },
     "facing": {
-      "N": "north",
-      "E": "east",
-      "S": "south",
-      "W": "west"
+      "N": "up",
+      "E": "right",
+      "S": "down",
+      "W": "left"
     }
   },
   "hint": "Hint: {text}",
@@ -124,11 +125,18 @@
     "delivered": "Supplies delivered.",
     "stoppedAt": "Stopped at {block}. {truck}",
     "row": "Row {n}: {tiles}",
-    "truckHere": "truck here, facing {dir}",
+    "truckHere": "truck here, pointing {dir}",
     "wrongSupply": "House, wrong supply",
     "housesDone": "{done} of {total} houses have supplies.",
     "python": "Your program in Python:",
     "tile": "Row {row}, column {col}"
   },
-  "answerReady": "Stuck? Tap Show me to load a working program."
+  "answerReady": "Stuck? Tap Show me to load a working program.",
+  "preview": {
+    "ok": "Route preview: every house gets supplies, ending at {where}.",
+    "ends": "Route preview: ends at {where}, {done} of {total} houses get supplies.",
+    "stops": "Route preview: goes wrong at {where}.",
+    "atDepot": "the depot",
+    "atTile": "row {row}, column {col}"
+  }
 }

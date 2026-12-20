@@ -13,15 +13,10 @@
       "startDir": "E",
       "seconds": null,
       "blockLimit": null,
-      "par": 4,
-      "palette": ["forward", "left", "right", "drop"],
+      "par": 3,
+      "palette": ["goUp", "goDown", "goLeft", "goRight", "drop"],
       "floodGroups": [],
-      "solution": [
-        { "op": "forward" },
-        { "op": "right" },
-        { "op": "forward" },
-        { "op": "drop" }
-      ]
+      "solution": [{ "op": "goRight" }, { "op": "goDown" }, { "op": "drop" }]
     },
     {
       "id": "logic-l1",
@@ -35,17 +30,16 @@
       ],
       "startDir": "W",
       "seconds": 90,
-      "blockLimit": 8,
-      "par": 7,
-      "palette": ["forward", "left", "right", "drop"],
+      "blockLimit": 7,
+      "par": 6,
+      "palette": ["goUp", "goDown", "goLeft", "goRight", "drop"],
       "floodGroups": [],
       "solution": [
-        { "op": "forward" },
+        { "op": "goLeft" },
         { "op": "drop" },
-        { "op": "forward" },
-        { "op": "left" },
-        { "op": "forward" },
-        { "op": "forward" },
+        { "op": "goLeft" },
+        { "op": "goDown" },
+        { "op": "goDown" },
         { "op": "drop" }
       ]
     },
@@ -53,23 +47,23 @@
       "id": "logic-l2",
       "grid": [
         "......",
-        ".H#H..",
-        ".#~#..",
-        ".D.H..",
-        "......",
+        "D#....",
+        ".H#...",
+        "..H#..",
+        "...H~.",
         "......"
       ],
-      "startDir": "N",
+      "startDir": "E",
       "seconds": 105,
       "blockLimit": 5,
-      "par": 5,
-      "palette": ["forward", "left", "right", "drop", "repeat"],
+      "par": 4,
+      "palette": ["goUp", "goDown", "goLeft", "goRight", "drop", "repeat"],
       "floodGroups": [],
       "solution": [
         {
           "op": "repeat",
           "n": 3,
-          "body": [{ "op": "forward" }, { "op": "forward" }, { "op": "drop" }, { "op": "right" }]
+          "body": [{ "op": "goRight" }, { "op": "goDown" }, { "op": "drop" }]
         }
       ]
     },
@@ -85,18 +79,17 @@
       ],
       "startDir": "S",
       "seconds": 120,
-      "blockLimit": 9,
-      "par": 8,
-      "palette": ["forward", "left", "right", "drop", "repeat", "ifFlooded"],
+      "blockLimit": 8,
+      "par": 6,
+      "palette": ["goUp", "goDown", "goLeft", "goRight", "drop", "repeat", "ifFlooded"],
       "floodGroups": ["a", "b"],
       "starter": [{ "op": "ifFlooded", "then": [], "else": [] }],
       "solution": [
         {
           "op": "ifFlooded",
-          "then": [{ "op": "right" }, { "op": "forward" }, { "op": "left" }],
-          "else": [{ "op": "forward" }, { "op": "right" }]
+          "then": [{ "op": "goLeft" }, { "op": "goDown" }],
+          "else": [{ "op": "goDown" }, { "op": "goLeft" }]
         },
-        { "op": "forward" },
         { "op": "drop" }
       ]
     },
@@ -114,28 +107,26 @@
       "startDir": "S",
       "seconds": 105,
       "blockLimit": null,
-      "par": 7,
-      "palette": ["forward", "left", "right", "drop", "repeat"],
+      "par": 6,
+      "palette": ["goUp", "goDown", "goLeft", "goRight", "drop", "repeat"],
       "floodGroups": [],
       "prebuilt": [
-        { "op": "repeat", "n": 2, "body": [{ "op": "forward" }] },
-        { "op": "right" },
-        { "op": "forward" },
-        { "op": "forward" },
-        { "op": "forward" },
-        { "op": "forward" },
-        { "op": "forward" },
+        { "op": "repeat", "n": 2, "body": [{ "op": "goDown" }] },
+        { "op": "goDown" },
+        { "op": "goRight" },
+        { "op": "goRight" },
+        { "op": "goRight" },
+        { "op": "goRight" },
         { "op": "drop" }
       ],
       "maxEdits": 2,
       "solution": [
-        { "op": "repeat", "n": 2, "body": [{ "op": "forward" }] },
-        { "op": "left" },
-        { "op": "forward" },
-        { "op": "forward" },
+        { "op": "repeat", "n": 2, "body": [{ "op": "goDown" }] },
+        { "op": "goRight" },
+        { "op": "goRight" },
         { "op": "drop" },
-        { "op": "forward" },
-        { "op": "forward" },
+        { "op": "goRight" },
+        { "op": "goRight" },
         { "op": "drop" }
       ]
     },
@@ -152,18 +143,17 @@
       ],
       "startDir": "W",
       "seconds": 105,
-      "blockLimit": 8,
-      "par": 7,
-      "palette": ["forward", "left", "right", "repeat", "askAi"],
+      "blockLimit": 7,
+      "par": 6,
+      "palette": ["goUp", "goDown", "goLeft", "goRight", "repeat", "askAi"],
       "floodGroups": [],
       "solution": [
         {
           "op": "repeat",
           "n": 2,
-          "body": [{ "op": "forward" }, { "op": "forward" }, { "op": "askAi" }]
+          "body": [{ "op": "goLeft" }, { "op": "goLeft" }, { "op": "askAi" }]
         },
-        { "op": "right" },
-        { "op": "forward" },
+        { "op": "goUp" },
         { "op": "askAi" }
       ]
     }

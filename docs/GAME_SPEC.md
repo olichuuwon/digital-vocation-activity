@@ -235,17 +235,19 @@ Show the model's training curve rising, fed by the player's labels (their count 
 A small top-down grid map (6×6 to 8×8) with a depot, roads, flooded tiles and families' houses. The player programs a **supply truck**.
 
 ### 6.2 Block palette (introduced gradually)
-`Move forward` · `Turn left` · `Turn right` · `Drop supplies` · `Repeat ×N { }` · `If road ahead is flooded { } else { }` · `Ask the AI: what does this house need?` (uses the Stage 2 model)
+`Go up` · `Go down` · `Go left` · `Go right` (absolute arrows, one square each; the truck faces the way it moved) · `Drop supplies` · `Repeat ×N { }` · `If road ahead is flooded { } else { }` ("ahead" = the way the truck points: its last move, or its start direction) · `Ask the AI: what does this house need?` (uses the Stage 2 model)
+
+Arrow blocks replaced Move forward / Turn left / Turn right after playtests (owner, Dec 2026): relative turning was the hardest input. While building, a dotted **route preview** on the map shows where the truck would go if Run were pressed now (hidden while a run plays).
 
 ### 6.3 Levels
 | Level | Concept | Twist that makes it tricky | Block limit | Time |
 |---|---|---|---|---|
 | Tutorial | Sequence | Get to one house. **Step-by-step:** each block to tap is highlighted, then Run. | none | untimed |
-| L1 Order the Steps | Sequence | Two houses, one optimal order | 8 | 90 s |
-| L2 Say It Shorter | Loops | Same route must fit in fewer blocks, so a `Repeat` is needed | 5 | 105 s |
-| L3 Choose the Road | Conditions | Flooding is **random each run**, so one fixed route fails. The `If flooded` block **starts in place**; fill in both roads. | 9 | 120 s |
+| L1 Order the Steps | Sequence | Two houses, one optimal order | 7 | 90 s |
+| L2 Say It Shorter | Loops | A staircase of houses must fit in fewer blocks, so a `Repeat` is needed | 5 | 105 s |
+| L3 Choose the Road | Conditions | Flooding is **random each run**, so one fixed route fails. The `If flooded` block **starts in place**; fill in both roads. | 8 | 120 s |
 | Bonus L4 Debug It | Debugging | A pre-built program fails. Press Run, watch where the truck goes wrong, tap the bad block and swap it. | fix 1–2 blocks | 105 s |
-| Bonus L5 Ask the AI | Integration | Houses need different supplies. Use the AI block. Low modelAccuracy leads to some wrong drops (tied to Stage 2). | 8 | 105 s |
+| Bonus L5 Ask the AI | Integration | Houses need different supplies. Use the AI block. Low modelAccuracy leads to some wrong drops (tied to Stage 2). | 7 | 105 s |
 
 - **Run** animates the truck step by step. **Step** button available. Unlimited attempts.
 - **Help:** the tutorial walks through every block (highlighted block, coach line, dashed **💡 ghost** next step). In the levels there is no ghost: after **2** failed runs a text hint shows, and after 3 **Show me** loads a working program (owner, Dec 2026: the ghost felt like spoon-feeding).

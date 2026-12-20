@@ -7,9 +7,10 @@ export interface PythonOptions {
 }
 
 const SIMPLE_LINE = {
-  forward: 'move_forward()',
-  left: 'turn_left()',
-  right: 'turn_right()',
+  goUp: 'move_up()',
+  goDown: 'move_down()',
+  goLeft: 'move_left()',
+  goRight: 'move_right()',
   drop: 'drop_supplies()',
   askAi: 'drop(ai.what_does_this_house_need())',
 } as const;

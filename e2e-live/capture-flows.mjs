@@ -213,12 +213,12 @@ async function stage3() {
   await p.goto(SITE + '/?debug=1&stage=3');
   await click(p, 'Start building');
   const g = [{ file: await shot(p, 's3-guide-1'), label: 'Tutorial: tap the highlighted block' }];
-  for (const b of ['Move forward', 'Turn right', 'Move forward', 'Drop supplies']) await block(p, b).click();
+  for (const b of ['Go right', 'Go down', 'Drop supplies']) await block(p, b).click();
   g.push({ file: await shot(p, 's3-guide-run'), label: 'Program ready: tap Run' });
   await runAndWait(p);
   await click(p, 'Continue');
   await click(p, 'Start');
-  await block(p, 'Turn left').click();
+  await block(p, 'Go left').click();
   for (let i = 0; i < 2; i++) {
     if (i) await click(p, 'Reset');
     await runAndWait(p);

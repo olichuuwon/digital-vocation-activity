@@ -29,6 +29,58 @@ export interface TruckPos {
   dir: Dir;
 }
 
+/** The route preview drawn on the map: tiles in order from the depot, and where it would go wrong. */
+export interface PreviewLine {
+  path: readonly { x: number; y: number }[];
+  fail: { x: number; y: number } | null;
+}
+
+/*
+ * Dotted route line (tile centres). The map's colours don't change with the theme, so the line
+ * doesn't either: white dots on a dark under-dot read on grey road, green grass and blue water.
+ * An end ring marks where the truck stops; a cross marks the square where it would go wrong
+ * (shape, not colour alone). The dots drift along the route unless reduced motion is on (CSS).
+ */
+function RouteLine({ path, fail, size }: PreviewLine & { size: number }) {
+  const c = (n: number) => n * 10 + 5;
+  const end = path[path.length - 1]!;
+  const onMap = (p: { x: number; y: number }) => p.x >= 0 && p.y >= 0 && p.x < size && p.y < size;
+  const d = path.map((p, i) => `${i ? 'L' : 'M'}${c(p.x)} ${c(p.y)}`).join(' ');
+  // A failed move runs on towards the square it tried to enter, up to the cross: on that square,
+  // or just inside the map's edge when the truck would leave the map.
+  const moved = !!fail && (fail.x !== end.x || fail.y !== end.y);
+  const cross = !fail ? null : onMap(fail) ? { x: c(fail.x), y: c(fail.y) } : { x: c(end.x) + (fail.x - end.x) * 3, y: c(end.y) + (fail.y - end.y) * 3 };
+  const last = moved && cross ? ` L${cross.x} ${cross.y}` : '';
+  return (
+    <g
+      data-testid="route-preview"
+      data-end={`${end.x},${end.y}`}
+      data-fail={fail ? `${fail.x},${fail.y}` : undefined}
+      aria-hidden="true"
+      pointerEvents="none"
+    >
+      {path.length > 1 || last ? (
+        <>
+          <path d={d + last} className={s.routeUnder} />
+          <path d={d + last} className={s.routeDots} />
+        </>
+      ) : null}
+      {!fail && (
+        <g>
+          <circle cx={c(end.x)} cy={c(end.y)} r="3.2" fill="none" stroke="#1d2433" strokeWidth="1.5" />
+          <circle cx={c(end.x)} cy={c(end.y)} r="3.2" fill="none" stroke="#fff" strokeWidth="0.8" strokeDasharray="1.6 1" />
+        </g>
+      )}
+      {cross && (
+        <g transform={`translate(${cross.x} ${cross.y})${onMap(fail!) ? '' : ' scale(0.75)'}`}>
+          <path d="M-2.4 -2.4 L2.4 2.4 M2.4 -2.4 L-2.4 2.4" stroke="#1d2433" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M-2.4 -2.4 L2.4 2.4 M2.4 -2.4 L-2.4 2.4" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+      )}
+    </g>
+  );
+}
+
 function Tile({ ch, x, y, flooded }: { ch: string; x: number; y: number; flooded: boolean }) {
   const X = x * 10;
   const Y = y * 10;
@@ -106,6 +158,7 @@ export const GridMap = memo(function GridMap({
   crashed,
   label,
   describedBy,
+  preview,
 }: {
   grid: readonly string[];
   /** Active flood group, or null before a run reveals it. */
@@ -120,6 +173,8 @@ export const GridMap = memo(function GridMap({
   label: string;
   /** Id of the text description of each row. */
   describedBy?: string;
+  /** Where the program would drive if run now (hidden while a run is on screen). */
+  preview?: PreviewLine | null;
 }) {
   const size = grid.length;
   const tiles: { ch: string; x: number; y: number }[] = [];
@@ -144,6 +199,7 @@ export const GridMap = memo(function GridMap({
         .map(({ ch, x, y }) => (
           <House key={`h${x},${y}`} x={x} y={y} need={ch} delivered={delivered.has(`${x},${y}`)} wrong={wrongDrops.has(`${x},${y}`)} />
         ))}
+      {preview && <RouteLine path={preview.path} fail={preview.fail} size={size} />}
       <g
         className={s.truck}
         style={{ transform: `translate(${truck.x * 10 + 5}px, ${truck.y * 10 + 5}px) rotate(${ANGLE[truck.dir]}deg)` }}
