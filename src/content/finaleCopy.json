@@ -1,7 +1,7 @@
 {
   "reveal": {
     "heading": "Mission live",
-    "intro": "Everything you built now runs together. Watch your four parts deliver supplies across the city.",
+    "intro": "Everything you built now runs together. Watch the trucks roll out.",
     "data": "Data quality {pct}%",
     "model": "Model accuracy {pct}%",
     "logic": "Logic score {pct}%",
@@ -11,17 +11,27 @@
   },
   "liveOps": {
     "heading": "Live ops",
-    "intro": "Incidents (live problems) will pop up. Send each one to the right team within {s} seconds. One team can't do it alone.",
+    "intro": "Alerts will pop up on the map. Tap one, then the team that fixes it. Fast answers build a combo. Then everything breaks.",
     "start": "Start shift",
-    "incidentOf": "Incident {n} of {total}",
     "route": "Which team fixes this?",
-    "right": "Sorted. +{n} families reached.",
-    "wrong": "Not quite. {team} fixes this one.",
-    "timeout": "Too slow. {team} would have fixed it.",
+    "waiting": "All quiet. Next alert incoming.",
+    "alertsLeft": "Alerts left: {n}",
+    "openAlerts": "Open alerts",
+    "noAlerts": "No alerts open right now.",
+    "selected": "Selected",
+    "secondsLeft": "{n} seconds left",
+    "newAlert": "New alert: {text}",
+    "combo": "Combo x{n}",
+    "right": "Sorted. +{n} families.",
+    "answer": "{team} fixes this one.",
+    "timeout": "Too slow. The alert just sat there blinking. {team} would have fixed it.",
     "families": "{n} families",
+    "surge": "Everything's breaking! Keep up for bonus families.",
+    "surgeSpoken": "Surge. Everything's breaking at once. Keep up for bonus families.",
     "done": "Shift over. Every team played its part.",
-    "next": "Next incident",
-    "finish": "See results"
+    "next": "Next alert",
+    "finish": "See results",
+    "mapLabel": "City map with the open alerts"
   },
   "incidents": {
     "inc01": {
@@ -87,6 +97,48 @@
     "inc16": {
       "text": "The app crashed at 3 a.m. and nobody's awake.",
       "why": "Cloud engineers turn on self-healing, so crashed copies restart automatically, no human needed."
+    },
+    "run01": {
+      "text": "Your AI keeps calling tents blankets. Wrong boxes are going out.",
+      "why": "Your model was {pct}% accurate. AI engineers add more labelled photos and retrain it."
+    },
+    "run02": {
+      "text": "Your route program keeps sending trucks the wrong way round the block.",
+      "why": "Your logic score was {pct}%. Developers find the wrong step and fix it."
+    },
+    "run03": {
+      "text": "Your app went down at the busiest moment. Requests are bouncing.",
+      "why": "Your uptime was {pct}%. Cloud engineers add copies and autoscaling so busy moments don't knock it over."
+    },
+    "run04": {
+      "text": "Duplicate requests slipped through your data. Some families got two boxes.",
+      "why": "Your data was {pct}% clean. Data scientists merge duplicates before they reach the trucks."
+    },
+    "run05": {
+      "text": "Your AI was very sure about a photo. Nobody checked. It was wrong.",
+      "why": "You caught {pct}% of the AI's mistakes. AI engineers test it before anyone trusts it."
+    }
+  },
+  "oops": {
+    "data": {
+      "ai": "AI Engineering retrained the model on the messy data. Now it's confidently messy.",
+      "logic": "Software Development rewrote the routes. The trucks still followed the bad data.",
+      "cloud": "Cloud tried restarting the data. It didn't help."
+    },
+    "ai": {
+      "data": "Data Science tidied every record. The AI still saw what it wanted to see.",
+      "logic": "Software Development added a new rule. The AI guessed wrong anyway.",
+      "cloud": "Cloud gave the AI ten more servers. Now it's wrong ten times faster."
+    },
+    "logic": {
+      "data": "Data Science checked every record. The data was fine. The steps weren't.",
+      "ai": "AI Engineering retrained the model. The trucks took the same wrong turn.",
+      "cloud": "Cloud added more servers. Now even more trucks take the wrong turn."
+    },
+    "cloud": {
+      "data": "Data Science cleaned the records. Nobody could see them. The app was down.",
+      "ai": "AI Engineering retrained the model. Lovely model. The app still fell over.",
+      "logic": "Software Development rewrote the routes. Great routes, on an app that can't keep up."
     }
   },
   "teamButtons": {
@@ -107,6 +159,15 @@
       "commander": "Ops commander",
       "mission-lead": "Mission lead"
     },
+    "rankLines": {
+      "rookie": "Every relief worker starts somewhere. Replay and climb.",
+      "responder": "You got supplies moving when it counted.",
+      "coordinator": "Trucks rolling, alerts handled, families fed.",
+      "commander": "The storm hit. Your city kept going.",
+      "mission-lead": "The city barely noticed the storm."
+    },
+    "topMatch": "Your top match",
+    "readMore": "Read more about your run",
     "matchHeading": "Your C4X Digital match",
     "matchIntro": "The four specialisations, ranked by how you played. Every one mattered.",
     "roles": {

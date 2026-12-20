@@ -314,11 +314,13 @@ The player watches (with the option to intervene) the **same traffic pattern** f
 
 ## 8. Finale: "Mission Live" + Debrief
 
-### 8.1 Pipeline reveal (~20s)
-Animated chain: 📊 data quality → 🧠 model accuracy → 🧩 logic score → ☁️ uptime, each showing the player's number. A family counter then ticks up. The same screen says how Live Ops works, and its **Start shift** button starts it (one tap).
+### 8.1 City reveal (~5–10s)
+An animated city map: trucks drive out of the depot and houses light up while the families counter climbs to the player's number (lit houses = share of 1,200; lit houses also get windows, so it isn't colour alone). The four stage numbers (📊 data quality, 🧠 model accuracy, 🧩 logic score, ☁️ uptime) stay on screen as small secondary chips. Reduced motion shows the end state. The same screen says how Live Ops works (≤25 words), and its **Start shift** button starts it (one tap, live from the first frame).
 
-### 8.2 Live Ops (~90s): teamwork incidents
-A live dashboard runs. Incidents pop up; the player routes each to the right team (4 buttons) within 8 seconds:
+### 8.2 Live Ops (~90s): the control room
+Alerts pop up as pins on the city map, sometimes two at once (each pin and its row share a letter). The player taps an alert (the most urgent one is picked automatically) and then the team that fixes it (4 buttons) within 8 seconds (×1.5 relaxed). A list of open alerts, each with its own timer, is the non-map way to pick one. When nothing is open the shift skips ahead to the next alert (or **Next alert**), so nobody waits around.
+
+Standard incidents (16 in content, 14 dealt per shift, at least one per team), e.g.:
 | Incident | Correct team |
 |---|---|
 | "Requests arriving with blank sectors" | Data |
@@ -328,12 +330,16 @@ A live dashboard runs. Incidents pop up; the player routes each to the right tea
 | "Duplicate families getting double supplies" | Data |
 | "New update causing errors" | Cloud/SRE (roll back) |
 
-8 incidents, shuffled. Each correct route adds 15 families, and each miss or time-out costs 12, so Live Ops adds up to +120 on top of the stages' 1,080 (total clamped to 1,200). After each answer a short "why" shows; **Next incident** moves on straight away. This makes the point: **one team can't do it alone.**
+**Incidents from your own run:** where the run's own numbers are weak (model accuracy, logic score, uptime, data quality, the Stage 2 audit), up to 3 personal incidents replace their generic version, e.g. "Your AI keeps calling tents blankets", and the "why" quotes the player's number. A strong run plays the standard list. Stages skipped by a ?debug jump never count.
+
+**Feedback:** a right route says "Sorted. +N families."; a wrong one shows a funny consequence for the team picked ("Cloud tried restarting the data. It didn't help."), then who fixes it and why.
+
+**Scoring** (`liveOpsScore`): a right route +5; a fast right (within 4 s) builds the **combo** shown on screen ("Combo x3") and adds +1 per combo step (max +3); the last ~20 s is the **surge** ("Everything's breaking!"), where alerts arrive in bursts and each right route adds +2. A wrong route or time-out costs 6 and resets the combo. Earned families are capped at **+120**, so Live Ops adds at most +120 on top of the stages' 1,080 (total clamped to 1,200); a miss always costs, even on a perfect shift. This makes the point: **one team can't do it alone.**
 
 Use the specialisation names on the routing buttons: Data Science · AI Engineering · Software Development · Cloud Engineering.
 
 ### 8.3 Debrief
-- Big number: families reached / 1,200. Rank title. "New best" if applicable.
+- **Result card** (one 360×740 screen, made for screenshots): big number (families reached / 1,200), a fun rank title with a one-line quip, "New best" if applicable, the top C4X match, the lit city, stars, date, nickname and run time. The longer text below sits behind a **Read more** disclosure.
 - **Your C4X Digital match**: the four specialisations ranked by the run's normalised stage performance:
   - **Data Science**: turns messy data into trustworthy insight.
   - **Artificial Intelligence Engineering**: builds and checks AI that can see, predict and decide.

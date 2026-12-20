@@ -16,6 +16,7 @@ import {
   Coins,
   CornerUpLeft,
   CornerUpRight,
+  ChevronDown,
   Cross,
   Droplet,
   Eye,
@@ -56,6 +57,7 @@ import {
   Users,
   Waves,
   Wheat,
+  Zap,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -125,6 +127,8 @@ export const ICONS = {
   refresh: RefreshCw,
   silent: BellOff,
   phone: Smartphone,
+  combo: Zap,
+  expand: ChevronDown,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

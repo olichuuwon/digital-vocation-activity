@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { playLiveOps, teamButton } from './play';
 import { boardRow, mockSupabase } from './supabaseMock';
 
 // Acceptance: axe clean (WCAG 2.2 AA) on every screen type, in light and dark themes.
@@ -68,21 +69,22 @@ test('Stage 3 and Stage 4 play screens', async ({ page }) => {
   await axe(page, 'Stage 4 storm (paused)');
 });
 
-test('Finale: reveal, Live Ops, debrief', async ({ page }) => {
+test('Finale: city reveal, Live Ops control room, result card', async ({ page }) => {
   await page.goto('/?debug=1&stage=5');
   await axe(page, 'Finale reveal');
   await page.getByRole('button', { name: 'Start shift' }).click();
+  await expect(page.locator('[data-testid="alert"][aria-pressed="true"]')).toHaveCount(1);
   await axe(page, 'Live Ops');
-  for (let guard = 0; guard < 20; guard++) {
-    const card = page.getByTestId('incident');
-    if (!(await card.count())) break;
-    const team = await card.getAttribute('data-team');
-    const text = await card.textContent();
-    await page.locator(`button[data-team="${team}"]`).click();
-    await expect(page.getByTestId('incident').filter({ hasText: text ?? '' })).toHaveCount(0, { timeout: 10_000 });
-  }
+  // A wrong pick, so the feedback (consequence + why) is on screen for the scan.
+  const team = (await page.locator('[data-testid="alert"][aria-pressed="true"]').getAttribute('data-team'))!;
+  await teamButton(page, team === 'data' ? 'ai' : 'data').click();
+  await expect(page.getByTestId('feedback')).toBeVisible();
+  await axe(page, 'Live Ops feedback');
+  await playLiveOps(page, true);
   await expect(page.getByRole('heading', { name: 'Mission complete' })).toBeVisible();
   await axe(page, 'Debrief');
+  await page.getByText('Read more about your run').click();
+  await axe(page, 'Debrief, read more');
 });
 
 test('Nickname screen, including its error state', async ({ page }) => {

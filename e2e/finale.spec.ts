@@ -1,37 +1,34 @@
-import { expect, test, type Page } from '@playwright/test';
-import { startRun } from './play';
+import { expect, test } from '@playwright/test';
+import { playLiveOps, startRun, teamButton } from './play';
 import { mockSupabase } from './supabaseMock';
 
-async function playLiveOps(page: Page, correct: boolean) {
-  for (let guard = 0; guard < 20; guard++) {
-    const card = page.getByTestId('incident');
-    if (!(await card.count())) return;
-    const team = await card.getAttribute('data-team');
-    const text = await card.textContent();
-    const pick = correct ? team : team === 'data' ? 'ai' : 'data';
-    await page.locator(`button[data-team="${pick}"]`).click();
-    // Next incident (or the debrief) replaces this one after the feedback gap.
-    await expect(page.getByTestId('incident').filter({ hasText: text ?? '' })).toHaveCount(0, { timeout: 10_000 });
-  }
-}
-
-test('Finale: reveal, route every incident, debrief card fits one screen, then a replay with bonus levels', async ({ page }) => {
+test('Finale: city reveal, route every alert, result card fits one screen, then a replay with bonus levels', async ({ page }) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/?debug=1&stage=5');
   await expect(page.getByRole('heading', { name: 'Mission live' })).toBeVisible();
+  // The city, with the four stage numbers as small chips.
+  await expect(page.getByTestId('city')).toBeVisible();
   await expect(page.getByTestId('pipeline')).toContainText('Model accuracy');
   await page.getByRole('button', { name: 'Start shift' }).click();
+  // The first alert is on the map and in the list, picked for you.
+  await expect(page.getByTestId('pin')).toHaveCount(1);
+  await expect(page.locator('[data-testid="alert"][aria-pressed="true"]')).toHaveCount(1);
   const before = await page.getByTestId('live-families').textContent();
   await playLiveOps(page, true);
 
   await expect(page.getByRole('heading', { name: 'Mission complete' })).toBeVisible();
   await expect(page.getByTestId('families')).toContainText('of 1,200');
+  await expect(page.getByTestId('top-match')).toContainText('Your top match');
   // The screenshot card fits 360×740.
   const box = (await page.getByTestId('end-card').boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(740);
   expect(box.width).toBeLessThanOrEqual(360);
-  // Live Ops added families (8 right × reward).
+  // The longer text waits behind Read more.
+  await expect(page.getByRole('heading', { name: 'What you learned' })).toBeHidden();
+  await page.getByText('Read more about your run').click();
+  await expect(page.getByRole('heading', { name: 'What you learned' })).toBeVisible();
+  // Live Ops added families (every alert right).
   const n = (s: string | null) => Number(/[\d,]+/.exec(s ?? '')?.[0]?.replace(/,/g, '') ?? NaN);
   expect(n(await page.getByTestId('families').textContent())).toBeGreaterThan(n(before));
   // Jumped here with ?debug=1 and no nickname: not on the board, and it says why.
@@ -56,11 +53,17 @@ test('Finale: reveal, route every incident, debrief card fits one screen, then a
   await expect(page.getByRole('heading', { name: 'Teach the machine to see' })).toBeVisible();
 });
 
-test('Finale: wrong routes cost families; New run goes Home with no Resume', async ({ page }) => {
+test('Finale: wrong routes cost families and say what went wrong; New run goes Home with no Resume', async ({ page }) => {
   test.setTimeout(150_000);
   await page.goto('/?debug=1&stage=5');
   await page.getByRole('button', { name: 'Start shift' }).click();
   const before = await page.getByTestId('live-families').textContent();
+  // A wrong pick: the funny consequence, then who fixes it and why.
+  const first = page.locator('[data-testid="alert"][aria-pressed="true"]');
+  const team = (await first.getAttribute('data-team'))!;
+  await teamButton(page, team === 'data' ? 'ai' : 'data').click();
+  await expect(page.getByTestId('feedback')).toContainText('fixes this one.');
+  await expect(page.getByTestId('feedback')).toHaveAttribute('data-ok', 'false');
   await playLiveOps(page, false);
   const n = (s: string | null) => Number(/[\d,]+/.exec(s ?? '')?.[0]?.replace(/,/g, '') ?? NaN);
   expect(n(await page.getByTestId('families').textContent())).toBeLessThan(n(before));
@@ -69,18 +72,16 @@ test('Finale: wrong routes cost families; New run goes Home with no Resume', asy
   await expect(page.getByRole('button', { name: 'Resume run' })).toHaveCount(0);
 });
 
-test('Finale: a reload right after the last incident still reaches the debrief (no dead end)', async ({ page }) => {
+test('Finale: a reload right after the last alert still reaches the debrief (no dead end)', async ({ page }) => {
   test.setTimeout(150_000);
   await page.goto('/?debug=1&stage=5');
   await page.getByRole('button', { name: 'Start shift' }).click();
-  for (let i = 0; i < 8; i++) {
-    const card = page.getByTestId('incident');
-    const team = await card.getAttribute('data-team');
-    await page.locator(`button[data-team="${team}"]`).click();
-    if (i < 7) await expect(page.getByTestId('feedback')).toHaveCount(0, { timeout: 10_000 });
-  }
-  // Reload inside the final feedback gap.
-  await page.goto('/');
+  await playLiveOps(page, true, async (team) => {
+    // The last alert, routed wrong (the longer feedback gap), then a reload inside that gap.
+    await teamButton(page, team === 'data' ? 'ai' : 'data').click();
+    await expect(page.getByTestId('feedback')).toBeVisible();
+    await page.goto('/');
+  });
   await page.getByRole('button', { name: 'Resume run' }).click();
   await expect(page.getByRole('heading', { name: 'Mission complete' })).toBeVisible();
   // Home now offers free play with bonus levels (§8.3).

@@ -1,11 +1,36 @@
 {
-  "revealSeconds": 18,
+  "revealSeconds": 5,
   "liveOps": {
-    "count": 8,
+    "spawnSec": [
+      1,
+      9,
+      18,
+      18,
+      30,
+      40,
+      48,
+      60,
+      60,
+      63,
+      66,
+      66,
+      70,
+      74
+    ],
+    "surgeAtSec": 58,
     "secondsEach": 8,
-    "reward": 15,
-    "penalty": 12,
-    "gapMs": 1800
+    "fastSeconds": 4,
+    "reward": 5,
+    "comboBonus": 1,
+    "comboCap": 3,
+    "surgeBonus": 2,
+    "penalty": 6,
+    "maxGain": 120,
+    "holdMs": {
+      "right": 1800,
+      "miss": 4500
+    },
+    "maxRun": 3
   },
   "incidents": [
     {
@@ -71,6 +96,43 @@
     {
       "id": "inc16",
       "team": "cloud"
+    }
+  ],
+  "runIncidents": [
+    {
+      "id": "run01",
+      "team": "ai",
+      "metric": "model",
+      "below": 0.9,
+      "replaces": "inc07"
+    },
+    {
+      "id": "run02",
+      "team": "logic",
+      "metric": "logic",
+      "below": 0.95,
+      "replaces": "inc03"
+    },
+    {
+      "id": "run03",
+      "team": "cloud",
+      "metric": "uptime",
+      "below": 0.98,
+      "replaces": "inc04"
+    },
+    {
+      "id": "run04",
+      "team": "data",
+      "metric": "data",
+      "below": 0.95,
+      "replaces": "inc05"
+    },
+    {
+      "id": "run05",
+      "team": "ai",
+      "metric": "audit",
+      "below": 0.75,
+      "replaces": "inc11"
     }
   ],
   "ranks": [
