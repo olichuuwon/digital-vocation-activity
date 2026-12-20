@@ -37,6 +37,19 @@ export const stage4CopySchema = z.object({
     stormOver: words(8),
     faultToast: words(12),
   }),
+  /** "Panicking servers": the word shown with each server's face, so mood is never face-only. */
+  mood: z.object({
+    calm: words(2),
+    sweating: words(2),
+    panicking: words(2),
+    crashed: words(2),
+    rebooting: words(2),
+    relieved: words(2),
+  }),
+  /** One is shown on a crashed server's card; {name} is "Server 2". */
+  crashQuips: z
+    .array(words(8).refine((s) => s.includes('{name}'), { message: 'must include {name}' }))
+    .min(3),
   configure: z.object({
     heading: words(5),
     loadBalancer: words(4),

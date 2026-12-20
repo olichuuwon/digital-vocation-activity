@@ -43,6 +43,8 @@ import { RELAXED_FACTOR } from '../../state/timer';
 import type { GameState } from '../../state/types';
 import { c, t } from './content';
 import { appQuality, diagnose } from './logic';
+import { crashQuipIndex, serverMood, type Mood } from './mood';
+import { ServerFace } from './ServerFace';
 import { stage4For, useStage4Progress, type EndPhase, type ReplayResult } from './progress';
 import { useSimLoop } from './useSimLoop';
 import s from './cloud.module.css';
@@ -417,11 +419,11 @@ function ManualPlay({ traffic, debug, onDone }: { traffic: Traffic; debug: boole
       </div>
       <Clock tick={state.tick} />
       {!tutorialSeen && <TutorialOverlay gesture="tap" text={c.tutorialHint} onDismiss={() => setTutorialSeen(true)} />}
-      <ul className={s.servers} role="list">
+      <ul className={s.servers} role="list" data-still={paused || state.done || !tutorialSeen || undefined}>
         {[...state.pods]
           .sort((a, b) => a.id - b.id)
           .map((pod) => (
-            <ServerCard key={pod.id} pod={pod} act={act} />
+            <ServerCard key={pod.id} pod={pod} tick={state.tick} act={act} />
           ))}
       </ul>
       {state.done ? (
@@ -442,13 +444,26 @@ function ManualPlay({ traffic, debug, onDone }: { traffic: Traffic; debug: boole
   );
 }
 
-function ServerCard({ pod, act }: { pod: Pod; act: (a: Action) => void }) {
+/**
+ * The face shown for a pod, with hysteresis against the face shown last render (so traffic noise
+ * near a threshold doesn't make it flicker). State only changes when the mood does.
+ */
+function useMood(pod: Pod, tick: number): Mood {
+  const [shown, setShown] = useState<Mood>(() => serverMood(pod, tick));
+  const mood = serverMood(pod, tick, shown);
+  if (mood !== shown) setShown(mood);
+  return mood;
+}
+
+function ServerCard({ pod, tick, act }: { pod: Pod; tick: number; act: (a: Action) => void }) {
   const name = fill(c.manual.server, { n: pod.id + 1 });
   const busy = fill(c.manual.busy, { pct: pct(pod.cpu) });
+  const mood = useMood(pod, tick);
   let label: string = c.manual.boost;
   let kind = 'boost';
   let off = false;
-  let state = busy;
+  // The status word next to the face: the mood, or what is happening to the server.
+  let state: string = c.mood[mood];
   if (pod.status === 'crashed') {
     label = c.manual.restart;
     kind = 'restart';
@@ -464,12 +479,16 @@ function ServerCard({ pod, act }: { pod: Pod; act: (a: Action) => void }) {
     label = c.manual.cooling;
     off = true;
   }
+  const quip =
+    pod.status === 'crashed' ? fill(c.crashQuips[crashQuipIndex(pod, tick, c.crashQuips.length)]!, { name }) : null;
   return (
-    <li className={s.server} data-status={pod.status} data-testid="server">
-      <span className={s.serverName}>
-        <Icon name={pod.status === 'crashed' ? 'crash' : 'server'} />
-        {name}
-        <span className={s.serverState}>{state}</span>
+    <li className={s.server} data-status={pod.status} data-mood={mood} data-testid="server">
+      <ServerFace mood={mood} />
+      <span className={s.serverInfo}>
+        <span className={s.serverName}>{name}</span>
+        <span className={s.serverState} data-mood={mood}>
+          {state}
+        </span>
       </span>
       <button
         type="button"
@@ -481,7 +500,51 @@ function ServerCard({ pod, act }: { pod: Pod; act: (a: Action) => void }) {
       >
         {label}
       </button>
-      <PodBar pod={pod} />
+      {/* Same height either way, so the cards never jump mid-tap. */}
+      <span className={s.serverLoad}>
+        {quip ? (
+          <span className={s.quip}>{quip}</span>
+        ) : (
+          <>
+            <PodBar pod={pod} />
+            <span className={s.busy}>{busy}</span>
+          </>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** One pod tile in the replay: a smaller face, its status, and Restart when it's down. */
+function PodTile({ pod, tick, act }: { pod: Pod; tick: number; act: (a: Action) => void }) {
+  const name = fill(c.replay.pod, { n: pod.id + 1 });
+  const mood = useMood(pod, tick);
+  return (
+    <li className={s.pod} data-status={pod.status} data-mood={mood}>
+      <span className={s.podHead}>
+        <ServerFace mood={mood} size={24} />
+        <span>
+          {name}:{' '}
+          {pod.status === 'crashed'
+            ? c.manual.crashed
+            : pod.status === 'starting'
+              ? c.manual.rebooting
+              : fill(c.manual.busy, { pct: pct(pod.cpu) })}
+          {pod.status === 'ready' && <span className="visually-hidden">, {c.mood[mood]}</span>}
+        </span>
+      </span>
+      {pod.status === 'ready' && <PodBar pod={pod} />}
+      {pod.status === 'crashed' && (
+        <button
+          type="button"
+          className={s.act}
+          data-kind="restart"
+          aria-label={`${c.manual.restart}: ${name}`}
+          onClick={() => act({ type: 'restart', pod: pod.id })}
+        >
+          {c.manual.restart}
+        </button>
+      )}
     </li>
   );
 }
@@ -822,35 +885,10 @@ function LiveReplay({
       </div>
       <Clock tick={state.tick} />
       <PodsGraph history={podHistory} max={PODS_MAX} />
-      <ul className={s.pods} role="list" aria-label={fill(c.replay.pods, { n: state.pods.length })}>
-        {state.pods.map((pod) => {
-          const name = fill(c.replay.pod, { n: pod.id + 1 });
-          return (
-            <li key={pod.id} className={s.pod} data-status={pod.status}>
-              <span>
-                <Icon name={pod.status === 'crashed' ? 'crash' : pod.status === 'starting' ? 'hourglass' : 'checkCircle'} size={16} /> 
-                {name}:{' '}
-                {pod.status === 'crashed'
-                  ? c.manual.crashed
-                  : pod.status === 'starting'
-                    ? c.manual.rebooting
-                    : fill(c.manual.busy, { pct: pct(pod.cpu) })}
-              </span>
-              {pod.status === 'ready' && <PodBar pod={pod} />}
-              {pod.status === 'crashed' && (
-                <button
-                  type="button"
-                  className={s.act}
-                  data-kind="restart"
-                  aria-label={`${c.manual.restart}: ${name}`}
-                  onClick={() => act({ type: 'restart', pod: pod.id })}
-                >
-                  {c.manual.restart}
-                </button>
-              )}
-            </li>
-          );
-        })}
+      <ul className={s.pods} role="list" aria-label={fill(c.replay.pods, { n: state.pods.length })} data-still={paused || state.done || undefined}>
+        {state.pods.map((pod) => (
+          <PodTile key={pod.id} pod={pod} tick={state.tick} act={act} />
+        ))}
       </ul>
       <StormBar
         paused={paused}
